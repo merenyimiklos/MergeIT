@@ -8,8 +8,8 @@ using System.IO;
 using System.Text.Json;
 using TechEmpire;
 [assembly:UsesPermission(Android.Manifest.Permission.Vibrate)]
-[assembly:Application(Icon="@drawable/launcher")]
-[Activity(Icon="@drawable/launcher",Label="IT Merge",MainLauncher=true,ScreenOrientation=ScreenOrientation.Portrait,Theme="@android:style/Theme.Material.NoActionBar",Exported=true)]
+[assembly:Application(Label="MergeIT",Icon="@mipmap/ic_launcher",RoundIcon="@mipmap/ic_launcher_round")]
+[Activity(Icon="@mipmap/ic_launcher",Label="MergeIT",MainLauncher=true,ScreenOrientation=ScreenOrientation.Portrait,Theme="@android:style/Theme.Material.NoActionBar",Exported=true)]
 public class MainActivity:Activity {
  Table table;
  protected override void OnCreate(Bundle b){
@@ -25,7 +25,7 @@ public class MainActivity:Activity {
 }
 public class Table:View,TechEmpire.Surface {
  public WorkshopUI ui;
- Bitmap atlas,campus,traffic,district;
+ Bitmap atlas,campus,traffic,district,festivals;
  bool multi;float distance;
  int stage;long next;
  Paint paint=new Paint(PaintFlags.AntiAlias|PaintFlags.FilterBitmap);
@@ -42,7 +42,7 @@ public class Table:View,TechEmpire.Surface {
  }
  void Step(){
  if(stage==0)atlas=LoadAtlas("workshop.png");
- if(stage==1){campus=LoadAtlas("campus.png");traffic=LoadAtlas("traffic.png");district=LoadAtlas("district.png");}
+ if(stage==1){campus=LoadAtlas("campus.png");traffic=LoadAtlas("traffic.png");district=LoadAtlas("district.png");festivals=LoadAtlas("festivals.png");}
  if(stage==2){
  var context=Context;
  var options=new JsonSerializerOptions{IncludeFields=true};
@@ -92,7 +92,7 @@ public class Table:View,TechEmpire.Surface {
  public void Box(float x,float y,float w,float h,int color,float r){paint.Color=Col(color);canvas.DrawRoundRect(x,y,x+w,y+h,r,r,paint);}
  public void Text(string s,float x,float y,float size,int color){paint.Color=Col(color);paint.TextSize=size;canvas.DrawText(s,x,y-(paint.Ascent()+paint.Descent())/2,paint);}
  public void Icon(int id,float x,float y,float size){
- var sheet=id>48?district:id>32?traffic:id>16?campus:atlas;
+ var sheet=id>64?festivals:id>48?district:id>32?traffic:id>16?campus:atlas;
  id=(id-1)%16+1;
  int w=sheet.Width/4,h=sheet.Height/4,a=(id-1)%4*w,b=(id-1)/4*h;
  src.Set(a,b,a+w,b+h);dst.Set(x-size/2,y-size/2,x+size/2,y+size/2);canvas.DrawBitmap(sheet,src,dst,paint);

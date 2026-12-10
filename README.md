@@ -1,6 +1,6 @@
-# IT Merge · Tech Empire
+# MergeIT · Tech Empire
 
-Magyar nyelvű, offline merge játék. A 0.3.0 változatban a garázsból nyolc fejezet alatt épül fel az Auróra informatikai központ. A Unity projekt és a külön .NET Android alkalmazás ugyanazt a C# játékszabályt, felületet, grafikát és induló adatokat használja.
+Magyar nyelvű, offline merge játék. A 0.4.0 változatban a garázsból nyolc fejezet alatt épül fel az Auróra informatikai központ. A Unity projekt és a külön .NET Android alkalmazás ugyanazt a C# játékszabályt, felületet, grafikát és induló adatokat használja.
 
 ## Első rendelés
 
@@ -10,7 +10,7 @@ Koppintással kijelölhetsz egy tárgyat. A türkiz mezők az összevonható pá
 
 ## Auróra város
 
-A Központban elsőként a Város nyílik meg. Húzd a térképet egy ujjal, nagyíts két ujjal vagy a + és − gombokkal (55–185%). A házikó középre állítja a térképet. A heti rendezvény sátrára vagy a bal felső eseményjelzőre koppintva megnyílik az Események fül. A központi épület a Történet lapra vezet.
+A Központban elsőként a Város nyílik meg. Húzd a térképet egy ujjal, nagyíts két ujjal vagy a + és − gombokkal (55–185%). A házikó középre állítja a térképet. A heti rendezvény sátrára vagy a bal felső eseményjelzőre koppintva megnyílik a pályaválasztó. A központi épület a Történet lapra vezet.
 
 A nyolc fix telek mindegyikén választhatsz típust a nyilakkal. Típusonként legfeljebb két épület lehet. Építés után az épület típusa és helye rögzített. A négy szint ára sorrendben 90, 180, 360 és 600 érme. Minden építkezés és fejlesztés 3 heti pontot ad. A bónuszok összeadódnak.
 
@@ -22,6 +22,23 @@ A nyolc fix telek mindegyikén választhatsz típust a nyilakkal. Típusonként 
 | Erőmű | 5 másodperccel gyorsabb energia-visszatöltés |
 
 A WorkshopCity.cs kezeli a kamerát, a telkeket és a forgalmat. A Traffic.png és District.png négyoszlopos atlaszok. A WorkshopOrderHelp.cs kezeli az átadást és a tárgysúgót.
+
+## Eseménypályák
+
+A városi sátorból mind a négy játék elérhető. A WorkshopFestivals.cs kezeli a játékszabályokat, a WorkshopFestivalUI.cs a pályákat, a Festivals.png a 16 tárgyat. Mindegyik négy fordulós, külön mentett pálya. Nem igényelnek műhelyenergiát.
+
+| Pálya | Feladat | Első forduló |
+|---|---|---|
+| LAN Party | Húzd össze az egyező tárgyakat, vagy koppints egymás után a párra. A döntőben két kupát készíts. | 60 érme, 10 XP |
+| Retro PC | Keresd meg a lefordított eszközpárokat. | 30 érme, 25 XP |
+| AI Expo | Ismételd meg a felvillanó ikonok sorrendjét. A bemutató újrajátszható. | 20 érme, 10 XP, 2 gyémánt |
+| Fiber Fest | Koppintással forgasd a vezetékeket. Minden mezőt csatlakoztass a bal felső forráshoz. | 40 érme, 15 XP, 1 gyémánt |
+
+A jutalom a forduló sorszámával szorzódik, a negyedik forduló további 3 gyémántot ad. A kiemelt pálya fordulónként 3, a többi 2 heti pontot ér. A pályák hétfőn 00:00 UTC-kor újraindulnak, a jóváírt jutalmak megmaradnak.
+
+| Választó | Mintalabor | Optikai hálózat |
+|---|---|---|
+| ![Pályák](FestivalHub.png) | ![AI Expo](AIExpo.png) | ![Fiber Fest](FiberFest.png) |
 
 ## Központ és események
 
@@ -47,7 +64,7 @@ A WorkshopCampaign.cs kezeli a megbízásokat, a naptárt és a jutalmakat. A Wo
 
 ### Unity 6000.3.2f1
 
-Aktív Editor-licenc, Android Build Support, kompatibilis SDK, NDK és JDK szükséges. A Unity Hubban a tároló gyökérmappáját nyisd meg. Az **IT Merge → Prepare** létrehozza az üres indítójelenetet és a JSON kezdeti értékeiből az EmpireConfig ScriptableObjectet. A korábbi hat rendeléses EmpireConfig esetén a saját módosításaid mentése után hozd létre újra az assetet a friss Balance.json alapján. Ezután a Unity változatban a ScriptableObject értékei élnek. A Play mód indításkor automatikusan létrehozza a játékot. Álló Game nézetet és a klasszikus Input Managert használd. Az Android buildhez válts Android platformra, majd válaszd az **IT Merge → Build Android APK** menüt. A Bundle menü csak fejlesztői kiindulópont, kiadási aláírás nincs a tárolóban.
+Aktív Editor-licenc, Android Build Support, kompatibilis SDK, NDK és JDK szükséges. A Unity Hubban a tároló gyökérmappáját nyisd meg. Az **MergeIT → Prepare** létrehozza az üres indítójelenetet és a JSON kezdeti értékeiből az EmpireConfig ScriptableObjectet. A korábbi hat rendeléses EmpireConfig esetén a saját módosításaid mentése után hozd létre újra az assetet a friss Balance.json alapján. Ezután a Unity változatban a ScriptableObject értékei élnek. A Play mód indításkor automatikusan létrehozza a játékot. Álló Game nézetet és a klasszikus Input Managert használd. Az Android buildhez válts Android platformra, majd válaszd az **MergeIT → Build Android APK** menüt. A Bundle menü csak fejlesztői kiindulópont, kiadási aláírás nincs a tárolóban.
 
 ### Külön Android próbaváltozat
 
@@ -67,6 +84,6 @@ Android 8 vagy újabb, ARM64 vagy x86_64. Fejlesztői aláírású tesztcsomag.
 
 ## Tesztállapot és határok
 
-470 sikeres automatikus ellenőrzés. A 0.2.0 mentésének átvételét Pixel 5 API 31 x86_64 emulátoron teszteltük. A szerviz, a rendelések, a tábla és a heti pontok megmaradtak. A gombos zoomot, a húzást, az építést, fejlesztést, az eseménysátrat és az egyérintéses átadást emulátoron ellenőriztük. A kétujjas nagyítás koordinátaszámítását kódteszt ellenőrzi, fizikai telefonos próba még szükséges.
+593 sikeres automatikus ellenőrzés, köztük mind a 16 forduló megoldása és a rajzolási kód futtatása. Pixel 5 API 31 x86_64 emulátoron a 0.3.0 frissítése, az alkalmazáslista ikonja és a MergeIT név, a négy pálya, a jutalom és az újraindítás utáni folytatás is ellenőrizve. A játék helyi fájlokból indul és offline használható. Az indítóképernyő a grafika, majd a konfiguráció és a mentés betöltését mutatja, lépésenként 400 ms szünettel.
 
-Az APK a .NET Android változat. A Unity-forrás a helyi Editor DLL-ekkel lefordult. Unity futáspróba, önálló eseménypályák és Play-kiadás még nincsenek. A városi forgalom látványelem. A saját mentés megtartásához a régi alkalmazás eltávolítása nélkül frissíts.
+Az APK a .NET Android változat. A Unity-forrás helyi Editor DLL-ekkel lefordult. Unity futáspróba, fizikai telefonos teszt és Play-kiadás még nincs. Az APK-t eltávolítás nélkül telepítsd az előző GitHub-verzióra. A későbbi Play-kiadás külön aláírása miatt előtte mentésátvitelt kell tervezni.

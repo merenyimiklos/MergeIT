@@ -22,17 +22,18 @@ public partial class WorkshopUI {
  game=new Game(rules,Now);saves=storage;buzz=vibrate;saves.Load(game);game.Tick(Now);Save();
  }
  public void Save(){try{saves.Save(game);failed=false;}catch(Exception){failed=true;}}
- public void Update(float t){clock=t;if(!scrolling)offset+=(target-offset)*.28f;if(game.Tick(Now))Save();}
+ public void Update(float t){clock=t;if(!scrolling)offset+=(target-offset)*.28f;int week=S.week;if(game.Tick(Now))Save();if(S.week!=week&&page>=9){page=9;Cancel();}}
  void Info(string msg){toast=msg;toastEnd=clock+2.2f;}
  void Done(int i=-1){selected=i;flash=i;until=clock+.38f;Save();if(S.vibration)buzz?.Invoke();}
  float Cell=>Math.Min(658f/R.columns,846f/R.rows);
  float Left=>(700-R.columns*Cell)/2;
  int Hit(float a,float b)=>a<Left||a>=700-Left||b<246||b>=246+Cell*R.rows?-1:(int)((b-246)/Cell)*R.columns+(int)((a-Left)/Cell);
- public void Down(float a,float b){StartMap(a,b);orderMoved=false;scrolling=page==0&&b>=88&&b<=233;origin=offset;x=startX=a;y=startY=b;dragging=false;down=page==0&&helpItem<0?Hit(a,b):-1;if(down>=S.open||down>=0&&S.board[down]==0)down=-1;}
+ public void Down(float a,float b){StartMap(a,b);festivalStart=page==10?FestivalHit(a,b):-1;orderMoved=false;scrolling=page==0&&b>=88&&b<=233;origin=offset;x=startX=a;y=startY=b;dragging=false;down=page==0&&helpItem<0?Hit(a,b):-1;if(down>=S.open||down>=0&&S.board[down]==0)down=-1;}
  public void Drag(float a,float b){x=a;y=b;if(mapDrag){PanMap(a,b);return;}if(scrolling&&Math.Abs(a-startX)+Math.Abs(b-startY)>16)orderMoved=true;if(scrolling)offset=Math.Max(0,Math.Min(6*334,origin+startX-a));if(down>=0&&Math.Abs(a-startX)+Math.Abs(b-startY)>14)dragging=true;}
- public void Cancel(){mapDrag=false;scrolling=false;dragging=false;down=-1;}
+ public void Cancel(){festivalStart=-1;mapDrag=false;scrolling=false;dragging=false;down=-1;}
  public void Up(float a,float b){
  Drag(a,b);
+ if(page==10&&startY>=93&&startY<1174){FestivalUp(a,b);Cancel();return;}
  if(mapDrag&&mapMoved){Cancel();return;}
  if(scrolling){
  float dx=startX-a;
@@ -79,18 +80,18 @@ public partial class WorkshopUI {
  void Button(string t,float a,float b,float w,float h,int c,int fg=ink){B(a,b+5,w,h,0x0b1934);B(a,b,w,h,c);T(t,a+w/2,b+h/2,22,fg);}
  public void Draw(Surface surface){
  p=surface;B(0,0,700,1240,ink,0);
- I(15,48,45+3*(float)Math.Sin(clock*3),76);T("IT MERGE",166,31,34,mint);T(L("Beállítások","Settings","Optionen"),166,63,18,light);
+ I(15,48,45+3*(float)Math.Sin(clock*3),76);T("MergeIT",166,31,34,mint);T(L("Beállítások","Settings","Optionen"),166,63,18,light);
  B(274,16,148,60,blue);T(S.energy+" / "+R.capacity,348,37,23,gold);
  long left=Math.Max(0,S.tick+game.EnergyInterval-Now);
  T(S.energy==R.capacity?L("ENERGIA","ENERGY","ENERGIE"):"+"+1+"   "+left/60+":"+(left%60).ToString("00"),348,62,15,light);
  B(432,16,125,60,blue);B(567,16,110,60,blue);T("● "+S.gold,494,46,24,gold);T("◆ "+S.gems,622,46,24,0xe2aaff);
- if(page==0)Board();else if(page>=4)CampaignDraw();else Panel();
+ if(page>=9)DrawFestival();else if(page==0)Board();else if(page>=4)CampaignDraw();else Panel();
  string[] tabs={L("Műhely","Workshop","Werkstatt"),L("Központ","Campus","Campus"),L("Raktár","Storage","Lager"),L("Album","Album","Album"),L("Jutalom","Rewards","Prämien")};
  int[] pages={0,4,1,2,5};
- for(int i=0;i<5;i++){bool active=pages[i]==page||i==1&&(page==7||page==8);B(20+i*132,1174,126,55,active?mint:blue);T(tabs[i],83+i*132,1201,20,active?ink:light);}
+ for(int i=0;i<5;i++){bool active=pages[i]==page||i==1&&page>=7;B(20+i*132,1174,126,55,active?mint:blue);T(tabs[i],83+i*132,1201,20,active?ink:light);}
  if(game.CanBuild||Enumerable.Range(2,3).Any(k=>!game.Claimed(k)&&game.Progress(k)>=Game.Goals[k]))B(260,1170,15,15,gold,8);
  if(!game.Claimed(0))B(657,1170,15,15,gold,8);
- if(clock<toastEnd||failed){float ty=page==4?825:page==8?770:1010;B(30,ty,640,68,ink);T(failed?L("Mentési hiba","Save failed","Speicherfehler"):toast,350,ty+34,24,gold);}
+ if(clock<toastEnd||failed){float ty=page==4?825:page==8?770:page>=9?870:1010;B(30,ty,640,68,ink);T(failed?L("Mentési hiba","Save failed","Speicherfehler"):toast,350,ty+34,24,gold);}
  if(page==0&&helpItem>=0)DrawHelp();
  if(dragging&&down>=0)I(S.board[down],x,y-30,122);
  }
@@ -120,7 +121,7 @@ public partial class WorkshopUI {
  T(page==1?L("Raktár","Storage","Lager"):page==2?L("Gyűjtemény","Collection","Sammlung"):L("Beállítások","Settings","Optionen"),350,165,42,mint);
  T(S.xp+" XP    /    "+S.done+" "+L("rendelés","orders","Aufträge"),350,236,26,light);
  if(page==3){Button(new[]{"Magyar","English","Deutsch"}[S.language],90,350,520,85,mint);
- Button(L("Rezgés","Vibration","Vibration")+"   "+(S.vibration?L("Be","On","An"):L("Ki","Off","Aus")),90,475,520,85,gold);I(15,350,780,260);T("IT MERGE    •    0.3.0",350,963,24,light);return;}
+ Button(L("Rezgés","Vibration","Vibration")+"   "+(S.vibration?L("Be","On","An"):L("Ki","Off","Aus")),90,475,520,85,gold);I(15,350,780,260);T("MergeIT    •    0.4.0",350,963,24,light);return;}
  for(int i=0;i<(page==1?S.bag.Length:12);i++){
  float a=30+i%4*160,b=310+i/4*160;B(a+5,b+5,150,150,blue);
  int v=page==1?S.bag[i]:(S.seen&(1<<i))!=0?i+1:0;

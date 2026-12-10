@@ -67,7 +67,7 @@ try{
  var old=new Game(r,now);old.s.version=1;old.s.jobs=null;old.s.active=null;old.s.done=7;old.s.gold=844;
  File.WriteAllText(Path.Combine(folder.FullName,"workshop.json"),JsonSerializer.Serialize(old.s,o));
  var store=new Saves(folder.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
- Check(store.Load(g)&&g.s.version==3&&g.s.gold==844&&g.Job(0)==1,"v1 migration");
+ Check(store.Load(g)&&g.s.version==4&&g.s.gold==844&&g.Job(0)==1,"v1 migration");
  store.Save(g);var ui=new WorkshopUI(r,store,null);
  ui.Down(585,155);ui.Drag(100,155);ui.Up(100,155);
  Check(ui.game.s.done==7,"swipe does not deliver");
@@ -83,7 +83,7 @@ try{
  var previous=new Game(r,now);previous.s.version=2;previous.s.plots=null;previous.s.campus=3;previous.s.gold=480;
  File.WriteAllText(Path.Combine(cityDir.FullName,"workshop.json"),JsonSerializer.Serialize(previous.s,o));
  var ui=new WorkshopUI(r,store,null);
- Check(ui.game.s.version==3&&ui.game.s.plots.Length==8&&ui.game.s.campus==3&&ui.game.s.gold==480,"v2 migration");
+ Check(ui.game.s.version==4&&ui.game.s.plots.Length==8&&ui.game.s.campus==3&&ui.game.s.gold==480,"v2 migration");
  void Tap(float x,float y){ui.Down(x,y);ui.Up(x,y);}
  Tap(211,1200);ui.Down(345,521);ui.Drag(451,590);ui.Up(451,590);
  Check(ui.MapX<0&&ui.MapY<0&&ui.SelectedPlot==-1&&ui.game.s.gold==480,"pan without purchase");
@@ -127,4 +127,77 @@ try{
  Press(229,192);Check(ui.OnBoard&&ui.OpenHelp==-1&&ui.game.s.done==1&&ui.game.s.gold==550,"one tap delivery");
  Check(store.Load(g)&&g.s.done==1&&g.s.gold==550,"immediate save");
 }finally{helpDir.Delete(true);}
+var eventDir=Directory.CreateTempSubdirectory();
+try{
+ var store=new Saves(eventDir.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
+ g=new Game(r,now);g.Tick(now);g.s.version=3;g.s.festivals=null;g.s.plots[2]=6;g.s.weekCount=4;
+ File.WriteAllText(Path.Combine(eventDir.FullName,"workshop.json"),JsonSerializer.Serialize(g.s,o));
+ Check(store.Load(g)&&g.s.version==4&&g.s.plots[2]==6&&g.s.weekCount==4&&Game.ValidEvents(g.s.festivals),"v3 festival migration");
+ var originalBoard=(int[])g.s.board.Clone();
+ for(int m=0;m<4;m++){
+ for(int k=0;k<4;k++){
+ var f=g.s.festivals[m];var a=f.cells;
+ int gold=g.s.gold,xp=g.s.xp,gems=g.s.gems,points=g.s.weekCount;
+ Check(f.round==k&&!f.Complete(m),"playable initial puzzle");
+ if(m==0){
+ for(int value=1;value<=Math.Min(k+1,3);value++){
+ while(a.Count(v=>v==value)>=2){
+ int i=Array.IndexOf(a,value),j=Array.IndexOf(a,value,i+1);
+ Check(g.FestivalMove(m,i,j),"merge match");
+ }}}
+ if(m==1){
+ int wrong=Array.FindIndex(a,v=>v!=a[0]);g.FestivalMove(m,0,0);g.FestivalMove(m,wrong,wrong);
+ Check(f.first==-1&&a.All(v=>v>0),"memory mismatch");
+ for(int i=0;i<a.Length;i++)if(a[i]!=0){
+ int other=Array.IndexOf(a,a[i],i+1);
+ g.FestivalMove(m,i,i);g.FestivalMove(m,other,other);
+ }}
+ if(m==2){
+ g.FestivalMove(m,(a[0]+1)%4,0);Check(f.progress==0,"wrong sequence resets");
+ foreach(int v in a)Check(g.FestivalMove(m,v,v),"sequence pad");
+ }
+ if(m==3){
+ var solved=FestivalRun.SolvedNetwork(k+3);
+ for(int i=0;i<a.Length&&g.s.festivals[m]==f;i++)
+ for(int step=0;step<3&&a[i]!=solved[i]&&g.s.festivals[m]==f;step++)g.FestivalMove(m,i,i);
+ }
+ Check(g.s.festivals[m].round==k+1&&g.s.gold==gold+Game.PrizeCoins(m,k)&&g.s.xp==xp+Game.PrizeXP(m,k)&&g.s.gems==gems+Game.PrizeGems(m,k)&&g.s.weekCount==points+g.FestivalPoints(m),"round payout "+m+"/"+k);
+ store.Save(g);Check(store.Load(g)&&g.s.festivals[m].round==k+1,"event resume");
+ }
+ Check(!g.FestivalMove(m,0,1),"no repeated reward");
+ }
+ Check(g.s.energy==100&&g.s.board.SequenceEqual(originalBoard),"workshop isolated");
+ int savedGold=g.s.gold;
+ g.Tick(now+86400*8);Check(g.s.festivals.All(f=>f.round==0)&&g.s.gold==savedGold&&g.s.weekCount==0,"weekly event reset");
+}finally{eventDir.Delete(true);}
+var drawDir=Directory.CreateTempSubdirectory();
+try{
+ var store=new Saves(drawDir.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
+ var ui=new WorkshopUI(r,store,null);
+ var screen=new DrawingProbe();
+ void Press(float a,float b){ui.Down(a,b);ui.Up(a,b);}
+ Press(211,1200);Press(350,335);ui.Draw(screen);
+ Check(screen.icons.Contains(80),"city tent opens map selector");
+ for(int m=0;m<4;m++){
+ for(int k=0;k<4;k++){
+ ui.game.s.festivals[m]=FestivalRun.Create(m,ui.game.s.week,k);
+ float t=10+40*m+9*k;
+ ui.Update(t);Press(509,365+210*m);
+ screen.icons.Clear();
+ for(int frame=0;frame<100;frame++){ui.Update(t+frame*.07f);ui.Draw(screen);}
+ Check(screen.icons.Any(i=>i>=65+4*m&&i<=68+4*m)||m==1,"draw event "+m+" stage "+k);
+ if(m==2){Press(515,790);ui.Draw(screen);}
+ Press(85,125);
+ }}
+}finally{drawDir.Delete(true);}
 Console.WriteLine(count+" checks passed");
+
+class DrawingProbe:Surface {
+ public System.Collections.Generic.HashSet<int> icons=new();
+ public void Box(float x,float y,float w,float h,int c,float r){}
+ public void Line(float x,float y,float a,float b,float w,int c){}
+ public void Text(string t,float x,float y,float size,int c){}
+ public void BeginMap(){}
+ public void EndMap(){}
+ public void Icon(int id,float x,float y,float size){if(id<1||id>80)throw new Exception("Invalid icon");icons.Add(id);}
+}

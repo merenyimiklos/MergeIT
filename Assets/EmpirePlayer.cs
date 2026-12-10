@@ -1,14 +1,14 @@
 using UnityEngine;
 using TechEmpire;
 public sealed class EmpirePlayer:MonoBehaviour,Surface {
- WorkshopUI ui;Texture2D atlas,campus,traffic,district;bool multi;int stage;GUIStyle style;float scale,ox,oy;
+ WorkshopUI ui;Texture2D atlas,campus,traffic,district,festivals;bool multi;int stage;GUIStyle style;float scale,ox,oy;
  [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
- static void Launch(){new GameObject("IT Merge").AddComponent<EmpirePlayer>();}
+ static void Launch(){new GameObject("MergeIT").AddComponent<EmpirePlayer>();}
  System.Collections.IEnumerator Start(){
  Application.targetFrameRate=60;Screen.orientation=ScreenOrientation.Portrait;
  atlas=Resources.Load<Texture2D>("Workshop");
  stage=1;yield return new WaitForSecondsRealtime(.4f);
- campus=Resources.Load<Texture2D>("Campus");traffic=Resources.Load<Texture2D>("Traffic");district=Resources.Load<Texture2D>("District");stage=2;yield return new WaitForSecondsRealtime(.4f);
+ campus=Resources.Load<Texture2D>("Campus");traffic=Resources.Load<Texture2D>("Traffic");district=Resources.Load<Texture2D>("District");festivals=Resources.Load<Texture2D>("Festivals");stage=2;yield return new WaitForSecondsRealtime(.4f);
  var cfg=Resources.Load<EmpireConfig>("EmpireConfig");
  var rules=cfg==null?JsonUtility.FromJson<Rules>(Resources.Load<TextAsset>("Balance").text):cfg.rules;
  ui=new WorkshopUI(rules,new Saves(Application.persistentDataPath,s=>JsonUtility.ToJson(s),j=>JsonUtility.FromJson<State>(j)),Vibrate);stage=3;yield return new WaitForSecondsRealtime(.4f);stage=4;
@@ -59,5 +59,5 @@ public sealed class EmpirePlayer:MonoBehaviour,Surface {
  style.fontSize=Mathf.RoundToInt(size);style.normal.textColor=C(color);
  GUI.Label(new Rect(x-350,y-size,700,size*2),s,style);
  }
- public void Icon(int id,float x,float y,float size)=>GUI.DrawTextureWithTexCoords(new Rect(x-size/2,y-size/2,size,size),id>48?district:id>32?traffic:id>16?campus:atlas,new Rect((id-1)%4*.25f,.75f-(id-1)%16/4*.25f,.25f,.25f));
+ public void Icon(int id,float x,float y,float size)=>GUI.DrawTextureWithTexCoords(new Rect(x-size/2,y-size/2,size,size),id>64?festivals:id>48?district:id>32?traffic:id>16?campus:atlas,new Rect((id-1)%4*.25f,.75f-(id-1)%16/4*.25f,.25f,.25f));
 }

@@ -13,7 +13,8 @@ namespace TechEmpire {
  public int campus,day,week,dayCount,weekCount,lastGift,streak,claimed,medals,merges;
  public int[] jobs=new int[8],active;
  public int[] plots=new int[8];
- public int version=3,energy,gold,gems,xp,done,open,phase,language,seen;
+ public FestivalRun[] festivals;
+ public int version=4,energy,gold,gems,xp,done,open,phase,language,seen;
  public long tick;
  public int[] board,bag,stock;
  public long[] ready=new long[2];
@@ -28,9 +29,9 @@ public partial class Game {
  s=new State{board=new int[r.rows*r.columns],bag=new int[r.storage],energy=r.capacity,gold=r.coins,gems=r.gems,tick=now,stock=new[]{r.charges,r.charges},open=r.rows*r.columns-r.locked};
  int[] start={13,1,1,0,5,5,14,0,2,0,9,0,9,0,1,0,0,0,0,0,1};
  Array.Copy(start,s.board,Math.Min(start.Length,s.open));
- foreach(var v in s.board)Discover(v);PrepareJobs();
+ foreach(var v in s.board)Discover(v);PrepareJobs();ResetFestivals();
  }
- public bool Valid(State a)=>a!=null&&(a.version==1||(a.version==2||a.version==3&&ValidPlots(a.plots))&&a.jobs?.Length==8&&a.jobs.All(x=>x>=0)&&a.campus>=0&&a.campus<=7&&a.streak>=0&&a.streak<=7)&&a.board?.Length==r.rows*r.columns&&a.open>=7&&a.open<=a.board.Length&&a.bag?.Length==r.storage&&a.stock?.Length==2&&a.ready?.Length==2&&a.board.All(v=>v>=0&&v<=14)&&a.board.Count(v=>v==13)==1&&a.board.Count(v=>v==14)==1&&a.bag.All(v=>v>=0&&v<=12)&&a.language>=0&&a.language<3&&a.done>=0&&a.energy>=0&&a.energy<=r.capacity&&a.gold>=0&&a.tick>0;
+ public bool Valid(State a)=>a!=null&&(a.version==1||(a.version==2||(a.version==3||a.version==4&&ValidEvents(a.festivals))&&ValidPlots(a.plots))&&a.jobs?.Length==8&&a.jobs.All(x=>x>=0)&&a.campus>=0&&a.campus<=7&&a.streak>=0&&a.streak<=7)&&a.board?.Length==r.rows*r.columns&&a.open>=7&&a.open<=a.board.Length&&a.bag?.Length==r.storage&&a.stock?.Length==2&&a.ready?.Length==2&&a.board.All(v=>v>=0&&v<=14)&&a.board.Count(v=>v==13)==1&&a.board.Count(v=>v==14)==1&&a.bag.All(v=>v>=0&&v<=12)&&a.language>=0&&a.language<3&&a.done>=0&&a.energy>=0&&a.energy<=r.capacity&&a.gold>=0&&a.tick>0;
  void Discover(int v){if(v>0)s.seen|=1<<(v-1);}
  public bool Tick(long now){
  bool changed=Calendar(now);
@@ -83,7 +84,7 @@ public class Saves {
  if(!File.Exists(f))continue;var state=decode(File.ReadAllText(f));
  if(game.Valid(state)){if(state.version==1){state.jobs=new int[8];state.jobs[0]=state.done%6;state.version=2;}
  if(state.version==2){state.plots=new int[8];state.version=3;}
- game.s=state;game.PrepareJobs();return true;}
+ game.s=state;if(state.version==3){state.version=4;game.ResetFestivals();}game.PrepareJobs();return true;}
  }catch(Exception){}
  return false;
  }

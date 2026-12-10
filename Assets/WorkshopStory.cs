@@ -34,11 +34,13 @@ public partial class WorkshopUI {
  "Beni plant das Stadtfinale!|Márton rettet alte Schul-PCs.|Áron plant eine Robotershow!|Nóra vernetzt die Praxen.").Split('|')[S.week%4];
  int Host=>new[]{20,18,22,19}[S.week%4];
  void CampaignTap(float a,float b){
+ if(page==9){HubTap(a,b);return;}
  if(page==4||page==7||page==8){
  if(b>=94&&b<=165){page=a<239?8:a<461?4:7;return;}
  if(page==8){CityTap(a,b);return;}
  if(page==4&&b>=1015&&b<=1160){page=7;return;}
- if(page==7&&b>=990&&b<=1090){page=4;return;}
+ if(page==7&&b>=930&&b<=1020){page=9;return;}
+ if(page==7&&b>=1040&&b<=1135){page=4;return;}
  }
  if(page==4&&b>=912&&b<=1000&&S.campus<7){
  if(game.Build()){builtUntil=clock+1.4f;Done();Info("+2 ◆    +10 "+L("energia","energy","Energie"));}
@@ -63,7 +65,8 @@ public partial class WorkshopUI {
  T(L("Átadás +1 pont    •    Építés +3 pont","Order +1 point    •    Build +3 points","Auftrag +1 Punkt    •    Bau +3 Punkte"),350,436,24);
  long hours=Math.Max(0,((long)S.week*7+4)*24-Now/3600);
  T(L("Heti váltásig","Weekly reset","Wochenwechsel")+"   "+hours+" h",350,492,22,light);
- Button(L("Tovább építek","Back to campus","Weiterbauen"),65,990,570,80,mint);
+ Button(L("Eseménypályák","Event maps","Eventkarten"),65,932,570,78,mint);
+ Button(L("Tovább építek","Back to campus","Weiterbauen"),65,1044,570,76,blue,white);
  }else{
  T(L("Jutalmak","Rewards","Prämien"),350,143,35,mint);
  long secs=86400-Now%86400;

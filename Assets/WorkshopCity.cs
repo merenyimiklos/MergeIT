@@ -73,8 +73,8 @@ public partial class WorkshopUI {
  if(b>=MapTop&&b<MapTop+MapHeight){
  float y=b-MapTop;
  if(y<90&&a>=448){if(a<530)ZoomAt(350,583,.8f);else if(a<610)ZoomAt(350,583,1.25f);else{cx=cy=0;zoom=.92f;lot=-1;}return;}
- if(y<82&&a<245){page=7;return;}
- if(Math.Abs(a-SX(-1,-1))<=Math.Max(80,90*zoom)&&Math.Abs(y-SY(-1,-1)+58*zoom)<100*zoom+15){page=7;return;}
+ if(y<82&&a<245){page=9;return;}
+ if(Math.Abs(a-SX(-1,-1))<=Math.Max(80,90*zoom)&&Math.Abs(y-SY(-1,-1)+58*zoom)<100*zoom+15){page=9;return;}
  float best=1.1f;int found=-1;
  for(int i=0;i<8;i++){
  float dx=(a-SX(U[i],V[i]))/(117*zoom),dy=(y-SY(U[i],V[i])+32*zoom)/(85*zoom);
@@ -170,7 +170,7 @@ public partial class WorkshopUI {
  T(val==0?"+":(1+(val-1)%4)+"/4",x,y,18,active?ink:val==0?mint:white);
  }
  float ex=SX(-1,-1),ey=SY(-1,-1)-114*zoom+(float)Math.Sin(clock*3)*4;
- B(ex-82,ey-20,164,40,0x6034a0,16);T(Festival,ex,ey,20,gold);
+ B(ex-82,ey-20,164,40,0x6034a0,16);T(L("Pályák","Play","Spielen")+"  ›",ex,ey,20,gold);
  B(SX(0,0)-52,SY(0,0)+23*zoom,104,33,ink,12);T("Auróra",SX(0,0),SY(0,0)+23*zoom+16,18,mint);
  B(12,13,227,63,0x44357a);I(Host,45,43,54);T(Festival,151,33,19,gold);
  T(S.weekCount+" "+L("pont","points","Punkte")+"  ›",151,57,16,white);

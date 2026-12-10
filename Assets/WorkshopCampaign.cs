@@ -50,7 +50,7 @@ public partial class Game {
  public bool Calendar(long now){
  int d=(int)(now/86400)+1,w=(d+2)/7;bool changed=false;
  if(d>s.day){s.day=d;s.dayCount=0;s.claimed&=~2;changed=true;}
- if(w>s.week){s.week=w;s.weekCount=0;s.claimed&=~28;changed=true;}
+ if(w>s.week){s.week=w;ResetFestivals();s.weekCount=0;s.claimed&=~28;changed=true;}
  return changed;
  }
  public int GiftIndex=>s.lastGift==s.day?Math.Max(0,s.streak-1):s.lastGift==s.day-1?s.streak%7:0;
