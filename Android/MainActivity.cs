@@ -8,14 +8,15 @@ using System.IO;
 using System.Text.Json;
 using TechEmpire;
 [assembly:UsesPermission(Android.Manifest.Permission.Vibrate)]
-[Activity(Label="IT Merge",MainLauncher=true,ScreenOrientation=ScreenOrientation.Portrait,Theme="@android:style/Theme.Material.NoActionBar",Exported=true)]
+[assembly:Application(Icon="@drawable/launcher")]
+[Activity(Icon="@drawable/launcher",Label="IT Merge",MainLauncher=true,ScreenOrientation=ScreenOrientation.Portrait,Theme="@android:style/Theme.Material.NoActionBar",Exported=true)]
 public class MainActivity:Activity {
  Table table;
  protected override void OnCreate(Bundle b){
  base.OnCreate(b);table=new Table(this);SetContentView(table);
  table.SetOnApplyWindowInsetsListener(new Insets());
  }
- protected override void OnPause(){table?.ui.Save();base.OnPause();}
+ protected override void OnPause(){table?.ui?.Save();base.OnPause();}
  class Insets:Java.Lang.Object,View.IOnApplyWindowInsetsListener {
  public WindowInsets OnApplyWindowInsets(View v,WindowInsets w){
  if(System.OperatingSystem.IsAndroidVersionAtLeast(30)){var i=w.GetInsets(WindowInsets.Type.SystemBars()|WindowInsets.Type.DisplayCutout());v.SetPadding(i.Left,i.Top,i.Right,i.Bottom);}
@@ -24,28 +25,45 @@ public class MainActivity:Activity {
 }
 public class Table:View,TechEmpire.Surface {
  public WorkshopUI ui;
- Bitmap atlas;
+ Bitmap atlas,campus;
+ int stage;long next;
  Paint paint=new Paint(PaintFlags.AntiAlias|PaintFlags.FilterBitmap);
  Canvas canvas;
  Rect src=new Rect();RectF dst=new RectF();
  float scale=1,ox,oy;
  public Table(Context context):base(context){
- using(var stream=typeof(Table).Assembly.GetManifestResourceStream("workshop.png")){using var memory=new MemoryStream();stream.CopyTo(memory);var data=memory.ToArray();atlas=BitmapFactory.DecodeByteArray(data,0,data.Length);}
+ paint.TextAlign=Paint.Align.Center;paint.SetTypeface(Typeface.DefaultBold);
+ }
+ Bitmap LoadAtlas(string name){
+ using var stream=typeof(Table).Assembly.GetManifestResourceStream(name);
+ using var memory=new MemoryStream();stream.CopyTo(memory);var data=memory.ToArray();
+ return BitmapFactory.DecodeByteArray(data,0,data.Length);
+ }
+ void Step(){
+ if(stage==0)atlas=LoadAtlas("workshop.png");
+ if(stage==1)campus=LoadAtlas("campus.png");
+ if(stage==2){
+ var context=Context;
  var options=new JsonSerializerOptions{IncludeFields=true};
  using var file=typeof(Table).Assembly.GetManifestResourceStream("balance.json");
  using var reader=new StreamReader(file); var rules=JsonSerializer.Deserialize<Rules>(reader.ReadToEnd(),options);
  var store=new Saves(context.FilesDir.AbsolutePath,s=>JsonSerializer.Serialize(s,options),j=>JsonSerializer.Deserialize<State>(j,options));
  ui=new WorkshopUI(rules,store,()=>PerformHapticFeedback(FeedbackConstants.VirtualKey));
- paint.TextAlign=Paint.Align.Center;paint.SetTypeface(Typeface.DefaultBold);
+ }
+ stage++;next=SystemClock.UptimeMillis()+400;
  }
  protected override void OnDraw(Canvas c){
  canvas=c;c.DrawColor(Col(0x102344));
  scale=System.Math.Min((Width-PaddingLeft-PaddingRight)/700f,(Height-PaddingTop-PaddingBottom)/1240f);
  ox=(Width+PaddingLeft-PaddingRight-700*scale)/2;oy=(Height+PaddingTop-PaddingBottom-1240*scale)/2;
  c.Save();c.Translate(ox,oy);c.Scale(scale,scale);
- ui.Update(SystemClock.UptimeMillis()%100000000/1000f);ui.Draw(this);c.Restore();PostInvalidateOnAnimation();
+ long ms=SystemClock.UptimeMillis();
+ if(stage<3&&ms>=next)Step();
+ if(stage<3||ms<next)Intro.Show(this,stage,ms%1000000/1000f);
+ else{ui.Update(ms%100000000/1000f);ui.Draw(this);}c.Restore();PostInvalidateOnAnimation();
  }
  public override bool OnTouchEvent(MotionEvent e){
+ if(ui==null||SystemClock.UptimeMillis()<next)return true;
  float a=(e.GetX()-ox)/scale,b=(e.GetY()-oy)/scale;
  switch(e.ActionMasked){
  case MotionEventActions.Down:ui.Down(a,b);break;
@@ -58,11 +76,9 @@ public class Table:View,TechEmpire.Surface {
  public void Box(float x,float y,float w,float h,int color,float r){paint.Color=Col(color);canvas.DrawRoundRect(x,y,x+w,y+h,r,r,paint);}
  public void Text(string s,float x,float y,float size,int color){paint.Color=Col(color);paint.TextSize=size;canvas.DrawText(s,x,y-(paint.Ascent()+paint.Descent())/2,paint);}
  public void Icon(int id,float x,float y,float size){
- int w=atlas.Width/4,h=atlas.Height/4,a=(id-1)%4*w,b=(id-1)/4*h;
- src.Set(a,b,a+w,b+h);dst.Set(x-size/2,y-size/2,x+size/2,y+size/2);canvas.DrawBitmap(atlas,src,dst,paint);
+ var sheet=id>16?campus:atlas;
+ id=(id-1)%16+1;
+ int w=sheet.Width/4,h=sheet.Height/4,a=(id-1)%4*w,b=(id-1)/4*h;
+ src.Set(a,b,a+w,b+h);dst.Set(x-size/2,y-size/2,x+size/2,y+size/2);canvas.DrawBitmap(sheet,src,dst,paint);
  }
 }
-
-
-
-

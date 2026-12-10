@@ -38,4 +38,43 @@ for(int k=0;k<12;k++){
  Array.Clear(g.s.board);foreach(var v in g.Needs){Check(v>=1&&v<=12,"reachable tier");g.s.board[g.Empty()]=v;}
  Check(g.Deliver(),"order "+k);}
 Check(g.s.open==63,"unlock cap");
+long now=1796900000;
+g=new Game(r,now);g.Tick(now);
+Check(!g.Build(),"campus locked before first job");
+int original=g.Job(0);
+Check(g.Deliver(4,now)&&g.Job(0)==original&&g.s.jobs[4]==1,"independent customers");
+Check(g.Build()&&g.s.campus==1&&g.s.weekCount==4&&g.s.gold==410,"building cost and event points");
+Check(!g.Build(),"gate next chapter");
+Check(g.Claim(0,now)&&!g.Claim(0,now),"daily gift once");
+g.s.weekCount=5;
+Check(g.Claim(2,now)&&!g.Claim(2,now)&&!g.Claim(3,now),"chest thresholds");
+for(int d=1;d<7;d++)Check(g.Claim(0,now+86400*d)&&g.s.streak==d+1,"streak "+d);
+g.Tick(now+86400*8);
+Check(g.s.weekCount==0&&!g.Claimed(2)&&g.s.campus==1&&g.GiftIndex==0,"weekly reset and missed day");
+g.s.gold=20000;g.s.done=100;
+for(int level=2;level<=7;level++)Check(g.Build()&&g.s.campus==level,"campus chapter "+level);
+Check(!g.Build(),"final campus capped");
+for(int client=0;client<8;client++){
+ for(int turn=0;turn<20;turn++){
+ Array.Clear(g.s.board);
+ foreach(var id in g.Items(client))g.s.board[g.Empty()]=id;
+ var before=(int[])g.s.active.Clone();
+ Check(g.Deliver(client,now+86400*8)&&g.s.active.Distinct().Count()==8&&Enumerable.Range(0,8).Count(i=>before[i]!=g.s.active[i])==1,"unique orders");
+ Check(g.Items(client).All(id=>id>=1&&id<=12),"reachable customer "+client+" job "+turn);
+ }}
+var folder=Directory.CreateTempSubdirectory();
+try{
+ var old=new Game(r,now);old.s.version=1;old.s.jobs=null;old.s.active=null;old.s.done=7;old.s.gold=844;
+ File.WriteAllText(Path.Combine(folder.FullName,"workshop.json"),JsonSerializer.Serialize(old.s,o));
+ var store=new Saves(folder.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
+ Check(store.Load(g)&&g.s.version==2&&g.s.gold==844&&g.Job(0)==1,"v1 migration");
+ store.Save(g);var ui=new WorkshopUI(r,store,null);
+ ui.Down(585,155);ui.Drag(100,155);ui.Up(100,155);
+ Check(ui.game.s.done==7,"swipe does not deliver");
+ ui.Down(211,1200);ui.Up(211,1200);ui.Down(250,960);ui.Up(250,960);
+ Check(ui.game.s.campus==1&&ui.game.s.weekCount==3,"campus tap");
+ ui.Down(430,1090);ui.Up(430,1090);ui.Down(530,600);ui.Up(530,600);
+ Check(!ui.game.Claimed(2),"locked event reward");
+ Check(store.Load(g)&&g.s.campus==1&&g.s.weekCount==3,"persisted campus");
+}finally{folder.Delete(true);}
 Console.WriteLine(count+" checks passed");
