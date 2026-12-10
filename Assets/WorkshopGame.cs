@@ -1,0 +1,103 @@
+using System;
+using System.IO;
+using System.Linq;
+namespace TechEmpire {
+[Serializable] public class Rules {
+ public int columns=7,rows=9,locked=7,capacity=100,seconds=120,coins=500,gems=30,charges=8,cooldown=45,storage=8,cost=1;
+ public int[] payouts={50,75,120,160,250,320}, experience={10,15,24,32,50,64};
+ public string[] orders={"6,1,1","10,2","7,3","11,6,2","8,4","12,7,3"};
+}
+[Serializable] public class State {
+ public int version=1,energy,gold,gems,xp,done,open,phase,language,seen;
+ public long tick;
+ public int[] board,bag,stock;
+ public long[] ready=new long[2];
+ public bool vibration=true;
+}
+public class Game {
+ public readonly Rules r;
+ public State s;
+ public int undo=-1,last,price;
+ public Game(Rules rules,long now){
+ r=rules;
+ s=new State{board=new int[r.rows*r.columns],bag=new int[r.storage],energy=r.capacity,gold=r.coins,gems=r.gems,tick=now,stock=new[]{r.charges,r.charges},open=r.rows*r.columns-r.locked};
+ int[] start={13,1,1,0,5,5,14,0,2,0,9,0,9,0,1,0,0,0,0,0,1};
+ Array.Copy(start,s.board,Math.Min(start.Length,s.open));
+ foreach(var v in s.board)Discover(v);
+ }
+ public bool Valid(State a)=>a!=null&&a.version==1&&a.board?.Length==r.rows*r.columns&&a.open>=7&&a.open<=a.board.Length&&a.bag?.Length==r.storage&&a.stock?.Length==2&&a.ready?.Length==2&&a.board.All(v=>v>=0&&v<=14)&&a.board.Count(v=>v==13)==1&&a.board.Count(v=>v==14)==1&&a.bag.All(v=>v>=0&&v<=12)&&a.language>=0&&a.language<3&&a.done>=0&&a.energy>=0&&a.energy<=r.capacity&&a.gold>=0&&a.tick>0;
+ void Discover(int v){if(v>0)s.seen|=1<<(v-1);}
+ public bool Tick(long now){
+ bool changed=false;
+ if(s.energy==r.capacity)s.tick=now;
+ else if(now-s.tick>=r.seconds){
+ long n=(now-s.tick)/r.seconds;
+ s.energy=(int)Math.Min(r.capacity,s.energy+n);
+ s.tick=s.energy==r.capacity?now:s.tick+n*r.seconds;changed=true;}
+ for(int i=0;i<2;i++)if(s.ready[i]>0&&now>=s.ready[i]){s.stock[i]=r.charges;s.ready[i]=0;changed=true;}
+ return changed;
+ }
+ public int Empty()=>Array.IndexOf(s.board,0,0,s.open);
+ public static bool Pair(int a,int b)=>a==b&&a>0&&a<=12&&a%4!=0;
+ public bool Move(int i,int j){
+ if(i<0||j<0||i>=s.open||j>=s.open||i==j||s.board[i]==0)return false;
+ undo=-1;int a=s.board[i],b=s.board[j];bool merge=Pair(a,b);
+ s.board[i]=merge?0:b;s.board[j]=merge?a+1:a;Discover(s.board[j]);return true;
+ }
+ public int Produce(int i,long now){
+ Tick(now);int g=s.board[i]-13,j=Empty();
+ if(g<0||g>1||j<0||s.energy<r.cost||s.stock[g]<=0)return -1;
+ undo=-1;if(s.energy==r.capacity)s.tick=now;s.energy-=r.cost;
+ if(--s.stock[g]==0)s.ready[g]=now+r.cooldown;
+ int v=g==1?9:(s.phase++%2==0?1:5);
+ s.board[j]=v;Discover(v);return j;
+ }
+ public int Order=>s.done%r.orders.Length;
+ public int[] Needs=>Array.ConvertAll(r.orders[Order].Split(','),int.Parse);
+ public int[] Match(){
+ var copy=(int[])s.board.Clone();
+ return Needs.Select(v=>{int i=Array.IndexOf(copy,v);if(i>=0)copy[i]=0;return i;}).ToArray();
+ }
+ public bool Deliver(){
+ var ids=Match();if(ids.Any(i=>i<0))return false;
+ undo=-1;foreach(int i in ids)s.board[i]=0;
+ s.gold+=r.payouts[Order];s.xp+=r.experience[Order];s.done++;
+ s.open=Math.Min(s.open+1,s.board.Length);return true;
+ }
+ public bool Store(int i){
+ int j=Array.IndexOf(s.bag,0);if(j<0||i<0||s.board[i]<1||s.board[i]>12)return false;
+ undo=-1;s.bag[j]=s.board[i];s.board[i]=0;return true;
+ }
+ public int Take(int j){
+ int i=Empty();if(i<0||s.bag[j]==0)return -1;
+ undo=-1;s.board[i]=s.bag[j];s.bag[j]=0;return i;
+ }
+ public bool Sell(int i){
+ if(i<0||s.board[i]<1||s.board[i]>12)return false;
+ last=s.board[i];price=1<<((last-1)%4);s.gold+=price;s.board[i]=0;undo=i;return true;
+ }
+ public void Undo(){if(undo>=0){s.board[undo]=last;s.gold-=price;undo=-1;}}
+}
+public class Saves {
+ readonly string path;readonly Func<State,string> encode;readonly Func<string,State> decode;
+ public Saves(string dir,Func<State,string> write,Func<string,State> read){path=Path.Combine(dir,"workshop.json");encode=write;decode=read;}
+ public bool Load(Game game){
+ foreach(string f in new[]{path,path+".bak",path+".new"})try{
+ if(!File.Exists(f))continue;var state=decode(File.ReadAllText(f));
+ if(game.Valid(state)){game.s=state;return true;}
+ }catch(Exception){}
+ return false;
+ }
+ public void Save(Game game){
+ string json=encode(game.s);
+ File.WriteAllText(path+".new",json);
+ if(File.Exists(path)){
+ bool ok=false;try{ok=game.Valid(decode(File.ReadAllText(path)));}catch(Exception){}
+ if(ok){File.Delete(path+".bak");File.Move(path,path+".bak");}else
+ File.Delete(path);}
+ File.Move(path+".new",path);
+ if(!File.Exists(path+".bak"))File.WriteAllText(path+".bak",json);
+ }
+}
+}
+

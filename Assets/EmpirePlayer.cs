@@ -1,0 +1,45 @@
+using UnityEngine;
+using TechEmpire;
+public sealed class EmpirePlayer:MonoBehaviour,Surface {
+ WorkshopUI ui;Texture2D atlas;GUIStyle style;float scale,ox,oy;
+ [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+ static void Launch(){new GameObject("IT Merge").AddComponent<EmpirePlayer>();}
+ void Awake(){
+ Application.targetFrameRate=60;Screen.orientation=ScreenOrientation.Portrait;
+ atlas=Resources.Load<Texture2D>("Workshop");
+ var cfg=Resources.Load<EmpireConfig>("EmpireConfig");
+ var rules=cfg==null?JsonUtility.FromJson<Rules>(Resources.Load<TextAsset>("Balance").text):cfg.rules;
+ ui=new WorkshopUI(rules,new Saves(Application.persistentDataPath,s=>JsonUtility.ToJson(s),j=>JsonUtility.FromJson<State>(j)),Vibrate);
+ }
+ static void Vibrate(){
+ #if UNITY_ANDROID && !UNITY_EDITOR
+ Handheld.Vibrate();
+ #endif
+ }
+ void OnApplicationPause(bool paused){if(paused)ui?.Save();}
+ void OnApplicationQuit(){ui?.Save();}
+ void Update(){
+ Rect rect=Screen.safeArea;scale=Mathf.Min(rect.width/700,rect.height/1240);
+ ox=rect.center.x-350*scale;oy=Screen.height-rect.center.y-620*scale;
+ ui.Update(Time.unscaledTime);
+ Vector3 pos=Input.mousePosition;
+ float a=(pos.x-ox)/scale,b=(Screen.height-pos.y-oy)/scale;
+ if(Input.GetMouseButtonDown(0))ui.Down(a,b);
+ if(Input.GetMouseButton(0))ui.Drag(a,b);
+ if(Input.GetMouseButtonUp(0))ui.Up(a,b);
+ }
+ void OnGUI(){
+ if(Event.current.type!=EventType.Repaint||scale<=0)return;
+ if(style==null)style=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.Bold,padding=new RectOffset()};
+ Box(0,0,Screen.width,Screen.height,0x102344,0);
+ var old=GUI.matrix;GUI.matrix=Matrix4x4.TRS(new Vector3(ox,oy,0),Quaternion.identity,Vector3.one*scale);
+ ui.Draw(this);GUI.matrix=old;
+ }
+ static Color C(int rgb)=>new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
+ public void Box(float x,float y,float w,float h,int color,float radius)=>GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,C(color),0,radius);
+ public void Text(string s,float x,float y,float size,int color){
+ style.fontSize=Mathf.RoundToInt(size);style.normal.textColor=C(color);
+ GUI.Label(new Rect(x-350,y-size,700,size*2),s,style);
+ }
+ public void Icon(int id,float x,float y,float size)=>GUI.DrawTextureWithTexCoords(new Rect(x-size/2,y-size/2,size,size),atlas,new Rect((id-1)%4*.25f,.75f-(id-1)/4*.25f,.25f,.25f));
+}

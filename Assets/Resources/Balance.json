@@ -1,0 +1,6 @@
+{
+ "columns":7,"rows":9,"locked":7,"capacity":100,"seconds":120,
+ "coins":500,"gems":30,"charges":8,"cooldown":45,"storage":8,"cost":1,
+ "orders":["6,1,1","10,2","7,3","11,6,2","8,4","12,7,3"],
+ "payouts":[50,75,120,160,250,320],"experience":[10,15,24,32,50,64]
+}

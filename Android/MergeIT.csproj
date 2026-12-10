@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup>
+<TargetFramework>net10.0-android</TargetFramework>
+<OutputType>Exe</OutputType>
+<ApplicationId>hu.mergeit.techempire</ApplicationId>
+<ApplicationVersion>1</ApplicationVersion>
+<ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
+<SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+<RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+<AndroidPackageFormats>apk</AndroidPackageFormats>
+<EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+<AndroidUseAssemblyStore>true</AndroidUseAssemblyStore>
+<PublishTrimmed>false</PublishTrimmed>
+</PropertyGroup>
+<ItemGroup>
+<Compile Include="../Assets/Workshop*.cs"/>
+<EmbeddedResource Include="../Assets/Resources/Workshop.png" LogicalName="workshop.png"/>
+<EmbeddedResource Include="../Assets/Resources/Balance.json" LogicalName="balance.json"/>
+</ItemGroup>
+</Project>
+
