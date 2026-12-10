@@ -4,6 +4,7 @@ using System.Linq;
 namespace TechEmpire {
 [Serializable] public class Rules {
  public int columns=7,rows=9,locked=7,capacity=100,seconds=120,coins=500,gems=30,charges=8,cooldown=45,storage=8,cost=1;
+ public int[] plotCosts={90,180,360,600};
  public int[] prices={120,250,450,700,950,1250,1600}, milestones={1,3,6,10,15,21,28};
  public int[] payouts={50,75,120,160,250,320,30,45,45,55,60,130,110,220,210,90}, experience={10,15,24,32,50,64,6,9,9,11,12,26,22,44,42,18};
  public string[] orders={"6,1,1","10,2","7,3","11,6,2","8,4","12,7,3","9,1","5,2","1,5,9","6,2","10,5","11,3","7,10","12,4","8,11","2,2,6"};
@@ -11,7 +12,8 @@ namespace TechEmpire {
 [Serializable] public class State {
  public int campus,day,week,dayCount,weekCount,lastGift,streak,claimed,medals,merges;
  public int[] jobs=new int[8],active;
- public int version=2,energy,gold,gems,xp,done,open,phase,language,seen;
+ public int[] plots=new int[8];
+ public int version=3,energy,gold,gems,xp,done,open,phase,language,seen;
  public long tick;
  public int[] board,bag,stock;
  public long[] ready=new long[2];
@@ -28,15 +30,15 @@ public partial class Game {
  Array.Copy(start,s.board,Math.Min(start.Length,s.open));
  foreach(var v in s.board)Discover(v);PrepareJobs();
  }
- public bool Valid(State a)=>a!=null&&(a.version==1||a.version==2&&a.jobs?.Length==8&&a.jobs.All(x=>x>=0)&&a.campus>=0&&a.campus<=7&&a.streak>=0&&a.streak<=7)&&a.board?.Length==r.rows*r.columns&&a.open>=7&&a.open<=a.board.Length&&a.bag?.Length==r.storage&&a.stock?.Length==2&&a.ready?.Length==2&&a.board.All(v=>v>=0&&v<=14)&&a.board.Count(v=>v==13)==1&&a.board.Count(v=>v==14)==1&&a.bag.All(v=>v>=0&&v<=12)&&a.language>=0&&a.language<3&&a.done>=0&&a.energy>=0&&a.energy<=r.capacity&&a.gold>=0&&a.tick>0;
+ public bool Valid(State a)=>a!=null&&(a.version==1||(a.version==2||a.version==3&&ValidPlots(a.plots))&&a.jobs?.Length==8&&a.jobs.All(x=>x>=0)&&a.campus>=0&&a.campus<=7&&a.streak>=0&&a.streak<=7)&&a.board?.Length==r.rows*r.columns&&a.open>=7&&a.open<=a.board.Length&&a.bag?.Length==r.storage&&a.stock?.Length==2&&a.ready?.Length==2&&a.board.All(v=>v>=0&&v<=14)&&a.board.Count(v=>v==13)==1&&a.board.Count(v=>v==14)==1&&a.bag.All(v=>v>=0&&v<=12)&&a.language>=0&&a.language<3&&a.done>=0&&a.energy>=0&&a.energy<=r.capacity&&a.gold>=0&&a.tick>0;
  void Discover(int v){if(v>0)s.seen|=1<<(v-1);}
  public bool Tick(long now){
  bool changed=Calendar(now);
  if(s.energy==r.capacity)s.tick=now;
- else if(now-s.tick>=r.seconds){
- long n=(now-s.tick)/r.seconds;
+ else if(now-s.tick>=EnergyInterval){
+ long n=(now-s.tick)/EnergyInterval;
  s.energy=(int)Math.Min(r.capacity,s.energy+n);
- s.tick=s.energy==r.capacity?now:s.tick+n*r.seconds;changed=true;}
+ s.tick=s.energy==r.capacity?now:s.tick+n*EnergyInterval;changed=true;}
  for(int i=0;i<2;i++)if(s.ready[i]>0&&now>=s.ready[i]){s.stock[i]=r.charges;s.ready[i]=0;changed=true;}
  return changed;
  }
@@ -51,7 +53,7 @@ public partial class Game {
  Tick(now);int g=s.board[i]-13,j=Empty();
  if(g<0||g>1||j<0||s.energy<r.cost||s.stock[g]<=0)return -1;
  undo=-1;if(s.energy==r.capacity)s.tick=now;s.energy-=r.cost;
- if(--s.stock[g]==0)s.ready[g]=now+r.cooldown;
+ if(--s.stock[g]==0)s.ready[g]=now+Cooldown;
  int v=g==1?9:(s.phase++%2==0?1:5);
  s.board[j]=v;Discover(v);return j;
  }
@@ -80,6 +82,7 @@ public class Saves {
  foreach(string f in new[]{path,path+".bak",path+".new"})try{
  if(!File.Exists(f))continue;var state=decode(File.ReadAllText(f));
  if(game.Valid(state)){if(state.version==1){state.jobs=new int[8];state.jobs[0]=state.done%6;state.version=2;}
+ if(state.version==2){state.plots=new int[8];state.version=3;}
  game.s=state;game.PrepareJobs();return true;}
  }catch(Exception){}
  return false;

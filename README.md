@@ -1,24 +1,39 @@
 # IT Merge · Tech Empire
 
-Magyar nyelvű, offline merge játék. A 0.2.0 változatban a garázsból nyolc fejezet alatt épül fel az Auróra informatikai központ. A Unity projekt és a külön .NET Android alkalmazás ugyanazt a C# játékszabályt, felületet, grafikát és induló adatokat használja.
+Magyar nyelvű, offline merge játék. A 0.3.0 változatban a garázsból nyolc fejezet alatt épül fel az Auróra informatikai központ. A Unity projekt és a külön .NET Android alkalmazás ugyanazt a C# játékszabályt, felületet, grafikát és induló adatokat használja.
 
 ## Első rendelés
 
-Húzd egymásra a felső sor két szürke routerét. A két sárga kábelt hagyd külön. Koppints Lili kártyájára. Az **Átadás** 50 érmét, 10 XP-t és egy új mezőt ad. A narancssárga láda felváltva kábeleket és routereket, a kék számítógépeket ad. A ládák nyolc használat után 45 másodpercig töltődnek.
+Húzd egymásra a felső sor két szürke routerét. A két sárga kábelt hagyd külön. Koppints Lili kártyáján a zöld Átadás sávra. A tárgyikonnal a forrásládát és a receptet, a portréval a teljes listát nézheted meg a tábla fölött. A súgó és a görgetés nem ad át tárgyakat. Az **Átadás** 50 érmét, 10 XP-t és egy új mezőt ad. A narancssárga láda felváltva kábeleket és routereket, a kék számítógépeket ad. A ládák nyolc használat után 45 másodpercig töltődnek.
 
 Koppintással kijelölhetsz egy tárgyat. A türkiz mezők az összevonható párokat mutatják. Az Elrak gombbal helyet szabadíthatsz fel, a Raktárban koppintással veheted vissza a tárgyat. Eladás után a következő tárgyművelet előtt visszavonhatod az eladást. A mentés a készüléken marad.
+
+## Auróra város
+
+A Központban elsőként a Város nyílik meg. Húzd a térképet egy ujjal, nagyíts két ujjal vagy a + és − gombokkal (55–185%). A házikó középre állítja a térképet. A heti rendezvény sátrára vagy a bal felső eseményjelzőre koppintva megnyílik az Események fül. A központi épület a Történet lapra vezet.
+
+A nyolc fix telek mindegyikén választhatsz típust a nyilakkal. Típusonként legfeljebb két épület lehet. Építés után az épület típusa és helye rögzített. A négy szint ára sorrendben 90, 180, 360 és 600 érme. Minden építkezés és fejlesztés 3 heti pontot ad. A bónuszok összeadódnak.
+
+| Épület | Hatás szintenként |
+|---|---|
+| Szaküzlet | +2 érme átadásonként |
+| Adótorony | +1 XP átadásonként |
+| Robotlabor | 2 másodperccel rövidebb következő ládatöltés |
+| Erőmű | 5 másodperccel gyorsabb energia-visszatöltés |
+
+A WorkshopCity.cs kezeli a kamerát, a telkeket és a forgalmat. A Traffic.png és District.png négyoszlopos atlaszok. A WorkshopOrderHelp.cs kezeli az átadást és a tárgysúgót.
 
 ## Központ és események
 
 A felső sort húzd vízszintesen. Egyszerre nyolc megbízás él. A türkiz keret azt jelzi, hogy a kért eszköz a táblán van. A raktárból előbb vedd ki a tárgyakat. Az átadás csak az adott ügyfél kérését cseréli le. A robotnál találod a beállításokat.
 
-A **Központ → Építkezés** lapon az első rendelés után 120 érméért nyithatsz szervizt. Az új épülethez szükséges rendelésszám összesített érték. Az építkezés 2 gyémántot, legfeljebb 10 energiát és 3 eseménypontot ad. A színes eseménysáv megnyitja a heti kihívást. Egy átadás 1 pontot ér. A ládák 5, 12 és 20 pontnál vehetők át.
+A **Központ → Történet** lapon az első rendelés után 120 érméért nyithatsz szervizt. Az új épülethez szükséges rendelésszám összesített érték. Az építkezés 2 gyémántot, legfeljebb 10 energiát és 3 eseménypontot ad. A színes eseménysáv megnyitja a heti kihívást. Egy átadás 1 pontot ér. A ládák 5, 12 és 20 pontnál vehetők át.
 
 A LAN Party, Retro PC, AI Expo és Fiber Fest ugyanazokat a pontszabályokat használja, más házigazdával. A hét hétfőn 00:00 UTC-kor vált. A napi ajándék és feladat éjfélkor (UTC) újul meg. A hét napos ajándéksor kihagyás után újraindul. A játék a készülék óráját használja.
 
 | Műhely | Központ | Események |
 |---|---|---|
-| ![Rendelések](Gameplay.png) | ![Építkezés](Campus.png) | ![Események](Events.png) |
+| ![Rendelések](Gameplay.png) | ![Város](City.png) | ![Események](CityEvent.png) |
 
 ## Fejlesztés
 
@@ -52,8 +67,6 @@ Android 8 vagy újabb, ARM64 vagy x86_64. Fejlesztői aláírású tesztcsomag.
 
 ## Tesztállapot és határok
 
-408 ellenőrzés futott le. Pixel 5 API 31 x86_64 emulátoron kipróbáltuk a 0.1.0 mentésének átvételét, az építést, a görgetést, az eseménysávot, az átadást és a napi ajándékot. A v2 mentés a régi tábla, pénznemek, raktár, teljesítések és aktuális első rendelés adataiból indul. A heti célok az új verzióban kezdődnek. Ne távolítsd el a régi alkalmazást a frissítéshez.
+470 sikeres automatikus ellenőrzés. A 0.2.0 mentésének átvételét Pixel 5 API 31 x86_64 emulátoron teszteltük. A szerviz, a rendelések, a tábla és a heti pontok megmaradtak. A gombos zoomot, a húzást, az építést, fejlesztést, az eseménysátrat és az egyérintéses átadást emulátoron ellenőriztük. A kétujjas nagyítás koordinátaszámítását kódteszt ellenőrzi, fizikai telefonos próba még szükséges.
 
-A kiadott APK a .NET Android változat. A Unity C# kódot a helyi Editor DLL-ekkel fordítottuk, aktív Editor-licenc híján Unity futáspróba nem történt. Fizikai készülékteszt és Play-kiadás még nincs.
-
-A központ egyetlen, fokozatosan fejlődő telephely. A szabad városépítés, az önálló eseménypályák, a hálózatszimuláció és a bővebb tárgykészlet későbbi feladat. Jelenleg három tárgycsalád és két generátor van.
+Az APK a .NET Android változat. A Unity-forrás a helyi Editor DLL-ekkel lefordult. Unity futáspróba, önálló eseménypályák és Play-kiadás még nincsenek. A városi forgalom látványelem. A saját mentés megtartásához a régi alkalmazás eltávolítása nélkül frissíts.

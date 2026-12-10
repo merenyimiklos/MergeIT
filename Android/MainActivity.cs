@@ -25,7 +25,8 @@ public class MainActivity:Activity {
 }
 public class Table:View,TechEmpire.Surface {
  public WorkshopUI ui;
- Bitmap atlas,campus;
+ Bitmap atlas,campus,traffic,district;
+ bool multi;float distance;
  int stage;long next;
  Paint paint=new Paint(PaintFlags.AntiAlias|PaintFlags.FilterBitmap);
  Canvas canvas;
@@ -41,7 +42,7 @@ public class Table:View,TechEmpire.Surface {
  }
  void Step(){
  if(stage==0)atlas=LoadAtlas("workshop.png");
- if(stage==1)campus=LoadAtlas("campus.png");
+ if(stage==1){campus=LoadAtlas("campus.png");traffic=LoadAtlas("traffic.png");district=LoadAtlas("district.png");}
  if(stage==2){
  var context=Context;
  var options=new JsonSerializerOptions{IncludeFields=true};
@@ -65,6 +66,16 @@ public class Table:View,TechEmpire.Surface {
  public override bool OnTouchEvent(MotionEvent e){
  if(ui==null||SystemClock.UptimeMillis()<next)return true;
  float a=(e.GetX()-ox)/scale,b=(e.GetY()-oy)/scale;
+ if(e.ActionMasked==MotionEventActions.Down)multi=false;
+ if(e.PointerCount>=2){
+ float dx=e.GetX(1)-e.GetX(0),dy=e.GetY(1)-e.GetY(0);
+ float d=(float)System.Math.Sqrt(dx*dx+dy*dy);
+ if(!multi){ui.Cancel();multi=true;distance=d;}
+ if(e.ActionMasked==MotionEventActions.Move&&distance>1&&d>1){
+ ui.ZoomAt(a+dx/(2*scale),b+dy/(2*scale),d/distance);distance=d;}
+ return true;
+ }
+ if(multi)return true;
  switch(e.ActionMasked){
  case MotionEventActions.Down:ui.Down(a,b);break;
  case MotionEventActions.Move:ui.Drag(a,b);break;
@@ -72,11 +83,16 @@ public class Table:View,TechEmpire.Surface {
  case MotionEventActions.Cancel:ui.Cancel();break;}
  return true;
  }
+ public void BeginMap(){canvas.Save();canvas.Translate(0,174);canvas.ClipRect(0,0,700,780);}
+ public void EndMap(){canvas.Restore();}
+ public void Line(float x,float y,float endX,float endY,float width,int color){
+ paint.Color=Col(color);paint.StrokeWidth=width;canvas.DrawLine(x,y,endX,endY,paint);
+ }
  static Color Col(int rgb)=>new Color(unchecked((int)0xff000000)|rgb);
  public void Box(float x,float y,float w,float h,int color,float r){paint.Color=Col(color);canvas.DrawRoundRect(x,y,x+w,y+h,r,r,paint);}
  public void Text(string s,float x,float y,float size,int color){paint.Color=Col(color);paint.TextSize=size;canvas.DrawText(s,x,y-(paint.Ascent()+paint.Descent())/2,paint);}
  public void Icon(int id,float x,float y,float size){
- var sheet=id>16?campus:atlas;
+ var sheet=id>48?district:id>32?traffic:id>16?campus:atlas;
  id=(id-1)%16+1;
  int w=sheet.Width/4,h=sheet.Height/4,a=(id-1)%4*w,b=(id-1)/4*h;
  src.Set(a,b,a+w,b+h);dst.Set(x-size/2,y-size/2,x+size/2,y+size/2);canvas.DrawBitmap(sheet,src,dst,paint);

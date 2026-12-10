@@ -37,7 +37,7 @@ public partial class Game {
  var ids=Match(customer);if(ids.Any(x=>x<0))return false;
  Calendar(now);undo=-1;
  foreach(int i in ids)s.board[i]=0;
- int n=Job(customer);s.gold+=r.payouts[n];s.xp+=r.experience[n];
+ int n=Job(customer);s.gold+=Coins(n);s.xp+=Experience(n);
  s.active[customer]=FreeRecipe(n+5);s.jobs[customer]++;s.done++;s.dayCount++;s.weekCount++;
  s.open=Math.Min(s.open+1,s.board.Length);return true;
  }

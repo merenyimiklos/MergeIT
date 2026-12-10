@@ -22,7 +22,8 @@ public partial class WorkshopUI {
  for(int j=0;j<needs.Length;j++){
  float left=a+96+74*j;
  B(left,101,68,67,ids[j]>=0?mint:0x829dc0,13);B(left+4,105,60,59,0xe7f4ff,11);I(needs[j],left+34,134,54);}
- T(ready?L("Átadható","Ready","Fertig"):"+"+R.payouts[n]+"   /   "+R.experience[n]+" XP",a+208,193,21,ready?mint:gold);
+ if(ready)B(a+91,172,226,41,mint,13);
+ T(ready?L("Átadás","Deliver","Liefern")+"  +"+game.Coins(n)+" ●":"+"+game.Coins(n)+"   /   "+game.Experience(n)+" XP",a+204,193,20,ready?ink:gold);
  }
  B(14,225,672,6,blue,3);B(14+offset/334*84,225,168,6,mint,3);
  }
@@ -33,17 +34,13 @@ public partial class WorkshopUI {
  "Beni plant das Stadtfinale!|Márton rettet alte Schul-PCs.|Áron plant eine Robotershow!|Nóra vernetzt die Praxen.").Split('|')[S.week%4];
  int Host=>new[]{20,18,22,19}[S.week%4];
  void CampaignTap(float a,float b){
- if(page==4||page==7){
- if(b>=94&&b<=165){page=a<350?4:7;return;}
+ if(page==4||page==7||page==8){
+ if(b>=94&&b<=165){page=a<239?8:a<461?4:7;return;}
+ if(page==8){CityTap(a,b);return;}
  if(page==4&&b>=1015&&b<=1160){page=7;return;}
  if(page==7&&b>=990&&b<=1090){page=4;return;}
  }
- if(page==6){
- if(b>=918&&b<998){int n=game.Job(customer);
- if(game.Deliver(customer,Now)){page=0;Done();Info(people[customer]+"   +"+R.payouts[n]+"   /   +"+R.experience[n]+" XP");}
- else{page=0;Info(L("Készítsd el a hiányzó tárgyakat!","Make the missing items!","Stelle die fehlenden Teile her!"));}}
- else if(b>=1040&&b<=1130)page=0;
- }else if(page==4&&b>=912&&b<=1000&&S.campus<7){
+ if(page==4&&b>=912&&b<=1000&&S.campus<7){
  if(game.Build()){builtUntil=clock+1.4f;Done();Info("+2 ◆    +10 "+L("energia","energy","Energie"));}
  else Info(L("Még több érme vagy teljesítés kell.","Earn more coins or finish more jobs.","Mehr Münzen oder Aufträge nötig."));
  }else if((page==5||page==7)&&a>=455&&a<670){
@@ -55,23 +52,11 @@ public partial class WorkshopUI {
  }
  }
  void CampaignDraw(){
- if(page==6){
- int n=game.Job(customer);var ids=game.Match(customer);var needs=game.Items(customer);
- I(17+customer,350,240,240);T(people[customer],350,403,40,mint);
- string role=L("Műhely • internetbekötés|Iskola • informatikaóra|Rendelő • betegfelvétel|Stúdió • LAN-bajnokság|Pékség • webáruház|Iroda • tervrajzok|Könyvtár • digitális katalógus|Vállalat • új telephely",
- "Workshop • Internet|School • IT class|Clinic • reception|Studio • LAN party|Bakery • online shop|Office • blueprints|Library • digital catalog|Enterprise • new branch",
- "Werkstatt • Internet|Schule • Informatik|Praxis • Anmeldung|Studio • LAN-Party|Bäckerei • Webshop|Büro • Baupläne|Bibliothek • Katalog|Firma • neue Filiale").Split('|')[customer];
- T(role,350,455,25,light);
- for(int i=0;i<needs.Length;i++){
- float b=505+i*95;B(50,b,600,86,blue);I(needs[i],110,b+43,78);T(Name(needs[i]),337,b+43,25);
- T(ids[i]>=0?"OK":"–",592,b+43,26,ids[i]>=0?mint:light);}
- T("+"+R.payouts[n]+" ●     +"+R.experience[n]+" XP",350,851,31,gold);
- Button(ids.All(v=>v>=0)?L("Átadás","Deliver","Liefern"):L("Irány a műhely","Workshop","Zur Werkstatt"),80,918,540,76,mint);
- Button(L("Vissza","Back","Zurück"),180,1040,340,65,blue,white);
- return;}
- if(page==4||page==7){
- Button(L("Építkezés","Construction","Bauen"),20,96,324,61,page==4?mint:blue,page==4?ink:white);
- Button(L("Események","Events","Events"),356,96,324,61,page==7?mint:blue,page==7?ink:white);
+ if(page==4||page==7||page==8){
+ Button(L("Város","City","Stadt"),20,96,212,61,page==8?mint:blue,page==8?ink:white);
+ Button(L("Történet","Story","Story"),244,96,212,61,page==4?mint:blue,page==4?ink:white);
+ Button(L("Események","Events","Events"),468,96,212,61,page==7?mint:blue,page==7?ink:white);
+ if(page==8){DrawCity();return;}
  if(page==4){Campus();return;}
  I(Host,117,302,176);T(Festival,437,238,38,gold);
  T(Pitch,435,299,20);T(S.weekCount+" "+L("eseménypont","event points","Eventpunkte"),433,356,24,mint);

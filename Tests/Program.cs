@@ -67,14 +67,64 @@ try{
  var old=new Game(r,now);old.s.version=1;old.s.jobs=null;old.s.active=null;old.s.done=7;old.s.gold=844;
  File.WriteAllText(Path.Combine(folder.FullName,"workshop.json"),JsonSerializer.Serialize(old.s,o));
  var store=new Saves(folder.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
- Check(store.Load(g)&&g.s.version==2&&g.s.gold==844&&g.Job(0)==1,"v1 migration");
+ Check(store.Load(g)&&g.s.version==3&&g.s.gold==844&&g.Job(0)==1,"v1 migration");
  store.Save(g);var ui=new WorkshopUI(r,store,null);
  ui.Down(585,155);ui.Drag(100,155);ui.Up(100,155);
  Check(ui.game.s.done==7,"swipe does not deliver");
- ui.Down(211,1200);ui.Up(211,1200);ui.Down(250,960);ui.Up(250,960);
+ ui.Down(211,1200);ui.Up(211,1200);ui.Down(330,120);ui.Up(330,120);ui.Down(250,960);ui.Up(250,960);
  Check(ui.game.s.campus==1&&ui.game.s.weekCount==3,"campus tap");
  ui.Down(430,1090);ui.Up(430,1090);ui.Down(530,600);ui.Up(530,600);
  Check(!ui.game.Claimed(2),"locked event reward");
  Check(store.Load(g)&&g.s.campus==1&&g.s.weekCount==3,"persisted campus");
 }finally{folder.Delete(true);}
+var cityDir=Directory.CreateTempSubdirectory();
+try{
+ var store=new Saves(cityDir.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
+ var previous=new Game(r,now);previous.s.version=2;previous.s.plots=null;previous.s.campus=3;previous.s.gold=480;
+ File.WriteAllText(Path.Combine(cityDir.FullName,"workshop.json"),JsonSerializer.Serialize(previous.s,o));
+ var ui=new WorkshopUI(r,store,null);
+ Check(ui.game.s.version==3&&ui.game.s.plots.Length==8&&ui.game.s.campus==3&&ui.game.s.gold==480,"v2 migration");
+ void Tap(float x,float y){ui.Down(x,y);ui.Up(x,y);}
+ Tap(211,1200);ui.Down(345,521);ui.Drag(451,590);ui.Up(451,590);
+ Check(ui.MapX<0&&ui.MapY<0&&ui.SelectedPlot==-1&&ui.game.s.gold==480,"pan without purchase");
+ var z=ui.MapZoom;var x0=ui.MapX+100/z;
+ ui.ZoomAt(450,500,1.3f);
+ Check(Math.Abs(ui.MapX+100/ui.MapZoom-x0)<.01,"pinch anchor");
+ ui.ZoomAt(350,583,100);Check(ui.MapZoom==1.85f,"max zoom");
+ ui.ZoomAt(350,583,.001f);Check(ui.MapZoom==.55f,"min zoom");
+ Tap(642,210);Check(ui.MapX==0&&ui.MapY==0,"recenter");
+ Tap(174,485);Check(ui.SelectedPlot==0,"plot hit");
+ Tap(521,1095);Check(ui.game.s.plots[0]==1&&ui.game.s.gold==390,"build store");
+ Tap(521,1095);Check(ui.game.s.plots[0]==2&&ui.game.s.gold==210,"upgrade store");
+ Tap(521,1095);Check(ui.game.s.gold==210&&ui.game.s.weekCount==6,"reject insufficient funds");
+ Check(store.Load(g)&&g.s.plots[0]==2&&g.s.campus==3&&g.s.weekCount==6,"persist city");
+ Check(!g.Develop(0,2,now)&&!g.Develop(-1,0,now)&&!g.Develop(8,0,now),"invalid lots and type");
+ g.s.gold=50000;
+ for(int lot=0;lot<8;lot++){
+ int type=lot/2;
+ for(int level=lot==0?2:0;level<4;level++)
+ Check(g.Develop(lot,type,now)&&g.s.plots[lot]==4*type+level+1,"independent upgrades");
+ Check(!g.Develop(lot,type,now),"level cap");
+ if(lot==1)Check(!g.Develop(2,0,now),"type limit");
+ }
+ Check(g.Experience(0)==r.experience[0]+8&&g.Coins(0)==r.payouts[0]+16,"delivery bonuses");
+ Check(g.Cooldown==29&&g.EnergyInterval==80,"time bonuses");
+ Check(Game.ValidPlots(g.s.plots)&&!Game.ValidPlots(new[]{1,1,1,0,0,0,0,0})&&!Game.ValidPlots(null),"plot validation");
+}finally{cityDir.Delete(true);}
+var helpDir=Directory.CreateTempSubdirectory();
+try{
+ var store=new Saves(helpDir.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
+ var ui=new WorkshopUI(r,store,null);
+ void Press(float a,float b){ui.Down(a,b);ui.Up(a,b);}
+ Press(202,189);Check(ui.OnBoard&&ui.OpenHelp==0&&ui.game.s.done==0,"missing order inline");
+ Press(302,365);Check(ui.OpenHelp==6,"recipe from list");
+ Press(620,289);Check(ui.OpenHelp==-1,"dismiss help");
+ ui.game.Move(4,5);
+ Press(147,131);Check(ui.OnBoard&&ui.OpenHelp==6&&ui.game.s.done==0,"icon never delivers");
+ Press(51,145);Check(ui.OpenHelp==0&&ui.game.s.done==0,"portrait never delivers");
+ ui.Down(240,190);ui.Drag(120,190);ui.Up(240,190);
+ Check(ui.game.s.done==0,"swipe and return never delivers");
+ Press(229,192);Check(ui.OnBoard&&ui.OpenHelp==-1&&ui.game.s.done==1&&ui.game.s.gold==550,"one tap delivery");
+ Check(store.Load(g)&&g.s.done==1&&g.s.gold==550,"immediate save");
+}finally{helpDir.Delete(true);}
 Console.WriteLine(count+" checks passed");

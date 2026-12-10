@@ -2,6 +2,9 @@ using System;
 using System.Linq;
 namespace TechEmpire {
 public interface Surface {
+ void Line(float x,float y,float endX,float endY,float width,int color);
+ void BeginMap();
+ void EndMap();
  void Box(float x,float y,float w,float h,int color,float radius);
  void Text(string value,float x,float y,float size,int color);
  void Icon(int id,float x,float y,float size);
@@ -12,7 +15,7 @@ public partial class WorkshopUI {
  State S=>game.s;Rules R=>game.r;
  const int ink=0x102344,white=0xffffff,mint=0x52edc3,gold=0xffcc53,light=0xb6d5f4,blue=0x234374;
  int selected=-1,down=-1,flash=-1,page;float x,y,startX,startY,until,clock,toastEnd;
- bool dragging,failed;string toast="";
+ bool dragging,failed,orderMoved;string toast="";
  string L(string hu,string en,string de)=>S.language==0?hu:S.language==1?en:de;
  string Name(int id)=>L("Patchkábel|Gyors kábel|Kábeldob|Optikai köteg|Mini router|Wi-Fi router|Duó router|Nova router|Retro PC|Irodai PC|Gamer PC|Szervertorony|Hálózati láda|PC-láda","Patch cable|Fast cable|Cable reel|Fiber bundle|Mini router|Wi-Fi router|Duo router|Nova router|Retro PC|Office PC|Gaming PC|Server tower|Network kit|PC kit","Patchkabel|Datenkabel|Kabelrolle|Glasfaser|Mini-Router|WLAN-Router|Duo-Router|Nova-Router|Retro-PC|Büro-PC|Gaming-PC|Server|Netzwerkkiste|PC-Kiste").Split('|')[id-1];
  public WorkshopUI(Rules rules,Saves storage,Action vibrate){
@@ -25,23 +28,31 @@ public partial class WorkshopUI {
  float Cell=>Math.Min(658f/R.columns,846f/R.rows);
  float Left=>(700-R.columns*Cell)/2;
  int Hit(float a,float b)=>a<Left||a>=700-Left||b<246||b>=246+Cell*R.rows?-1:(int)((b-246)/Cell)*R.columns+(int)((a-Left)/Cell);
- public void Down(float a,float b){scrolling=page==0&&b>=88&&b<=233;origin=offset;x=startX=a;y=startY=b;dragging=false;down=page==0?Hit(a,b):-1;if(down>=S.open||down>=0&&S.board[down]==0)down=-1;}
- public void Drag(float a,float b){x=a;y=b;if(scrolling)offset=Math.Max(0,Math.Min(6*334,origin+startX-a));if(down>=0&&Math.Abs(a-startX)+Math.Abs(b-startY)>14)dragging=true;}
- public void Cancel(){scrolling=false;dragging=false;down=-1;}
+ public void Down(float a,float b){StartMap(a,b);orderMoved=false;scrolling=page==0&&b>=88&&b<=233;origin=offset;x=startX=a;y=startY=b;dragging=false;down=page==0&&helpItem<0?Hit(a,b):-1;if(down>=S.open||down>=0&&S.board[down]==0)down=-1;}
+ public void Drag(float a,float b){x=a;y=b;if(mapDrag){PanMap(a,b);return;}if(scrolling&&Math.Abs(a-startX)+Math.Abs(b-startY)>16)orderMoved=true;if(scrolling)offset=Math.Max(0,Math.Min(6*334,origin+startX-a));if(down>=0&&Math.Abs(a-startX)+Math.Abs(b-startY)>14)dragging=true;}
+ public void Cancel(){mapDrag=false;scrolling=false;dragging=false;down=-1;}
  public void Up(float a,float b){
  Drag(a,b);
+ if(mapDrag&&mapMoved){Cancel();return;}
  if(scrolling){
  float dx=startX-a;
  target=(float)Math.Max(0,Math.Min(6,Math.Round((offset+(Math.Abs(dx)>35?Math.Sign(dx)*120:0))/334f)))*334f;
  Cancel();
- if(Math.Abs(dx)<18&&Math.Abs(startY-b)<22&&a>=16&&a<684){
- int chosen=(int)((a-16+offset)/334);if(chosen>=0&&chosen<8){customer=chosen;page=6;}}
+ if(!orderMoved&&a>=16&&a<684){
+ float local=a-16+offset;int chosen=(int)(local/334);
+ if(chosen>=0&&chosen<8&&local-334*chosen<326)OrderTap(chosen,local-334*chosen,b);
+ }else helpItem=-1;
  return;}
  int from=down;bool moved=dragging;Cancel();
  if(moved){int j=Hit(a,b);if(game.Move(from,j))Done(j);return;}
  if(Math.Abs(a-startX)+Math.Abs(b-startY)>30)return;
+ if(page==0&&helpItem>=0&&b<1174){
+ if(helpItem==0&&b>=340&&b<610&&a>=55&&a<=645){
+ int row=(int)((b-340)/90);var req=game.Items(customer);
+ if(row<req.Length){helpItem=req[row];return;}}
+ helpItem=-1;return;}
  if(b>=1174&&b<=1230&&a>=20&&a<680){
- page=new[]{0,4,1,2,5}[(int)((a-20)/132)];selected=-1;return;}
+ helpItem=-1;page=new[]{0,8,1,2,5}[(int)((a-20)/132)];selected=-1;return;}
  if(b>10&&b<82&&a>=10&&a<265){page=3;return;}
  if(page>=4){CampaignTap(a,b);return;}
  if(page==1){int k=Grid(a,b);if(k>=0&&k<S.bag.Length&&S.bag[k]!=0){
@@ -70,16 +81,17 @@ public partial class WorkshopUI {
  p=surface;B(0,0,700,1240,ink,0);
  I(15,48,45+3*(float)Math.Sin(clock*3),76);T("IT MERGE",166,31,34,mint);T(L("Beállítások","Settings","Optionen"),166,63,18,light);
  B(274,16,148,60,blue);T(S.energy+" / "+R.capacity,348,37,23,gold);
- long left=Math.Max(0,S.tick+R.seconds-Now);
+ long left=Math.Max(0,S.tick+game.EnergyInterval-Now);
  T(S.energy==R.capacity?L("ENERGIA","ENERGY","ENERGIE"):"+"+1+"   "+left/60+":"+(left%60).ToString("00"),348,62,15,light);
  B(432,16,125,60,blue);B(567,16,110,60,blue);T("● "+S.gold,494,46,24,gold);T("◆ "+S.gems,622,46,24,0xe2aaff);
  if(page==0)Board();else if(page>=4)CampaignDraw();else Panel();
  string[] tabs={L("Műhely","Workshop","Werkstatt"),L("Központ","Campus","Campus"),L("Raktár","Storage","Lager"),L("Album","Album","Album"),L("Jutalom","Rewards","Prämien")};
  int[] pages={0,4,1,2,5};
- for(int i=0;i<5;i++){bool active=pages[i]==page||i==1&&page==7;B(20+i*132,1174,126,55,active?mint:blue);T(tabs[i],83+i*132,1201,20,active?ink:light);}
+ for(int i=0;i<5;i++){bool active=pages[i]==page||i==1&&(page==7||page==8);B(20+i*132,1174,126,55,active?mint:blue);T(tabs[i],83+i*132,1201,20,active?ink:light);}
  if(game.CanBuild||Enumerable.Range(2,3).Any(k=>!game.Claimed(k)&&game.Progress(k)>=Game.Goals[k]))B(260,1170,15,15,gold,8);
  if(!game.Claimed(0))B(657,1170,15,15,gold,8);
- if(clock<toastEnd||failed){float ty=page==4?825:1010;B(30,ty,640,68,ink);T(failed?L("Mentési hiba","Save failed","Speicherfehler"):toast,350,ty+34,24,gold);}
+ if(clock<toastEnd||failed){float ty=page==4?825:page==8?770:1010;B(30,ty,640,68,ink);T(failed?L("Mentési hiba","Save failed","Speicherfehler"):toast,350,ty+34,24,gold);}
+ if(page==0&&helpItem>=0)DrawHelp();
  if(dragging&&down>=0)I(S.board[down],x,y-30,122);
  }
  void Board(){
@@ -108,7 +120,7 @@ public partial class WorkshopUI {
  T(page==1?L("Raktár","Storage","Lager"):page==2?L("Gyűjtemény","Collection","Sammlung"):L("Beállítások","Settings","Optionen"),350,165,42,mint);
  T(S.xp+" XP    /    "+S.done+" "+L("rendelés","orders","Aufträge"),350,236,26,light);
  if(page==3){Button(new[]{"Magyar","English","Deutsch"}[S.language],90,350,520,85,mint);
- Button(L("Rezgés","Vibration","Vibration")+"   "+(S.vibration?L("Be","On","An"):L("Ki","Off","Aus")),90,475,520,85,gold);I(15,350,780,260);T("IT MERGE    •    0.2.0",350,963,24,light);return;}
+ Button(L("Rezgés","Vibration","Vibration")+"   "+(S.vibration?L("Be","On","An"):L("Ki","Off","Aus")),90,475,520,85,gold);I(15,350,780,260);T("IT MERGE    •    0.3.0",350,963,24,light);return;}
  for(int i=0;i<(page==1?S.bag.Length:12);i++){
  float a=30+i%4*160,b=310+i/4*160;B(a+5,b+5,150,150,blue);
  int v=page==1?S.bag[i]:(S.seen&(1<<i))!=0?i+1:0;

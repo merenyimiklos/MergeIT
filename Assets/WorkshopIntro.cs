@@ -11,7 +11,7 @@ public static class Intro {
  p.Box(90,956,520,34,0x234374,17);
  p.Box(95,961,510*stage/3,24,0x52edc3,12);
  p.Text(stage*100/3+" %",350,1040,32,0xffffff);
- p.Text("v0.2.0",350,1160,20,0xb6d5f4);
+ p.Text("v0.3.0",350,1160,20,0xb6d5f4);
  }
 }
 }

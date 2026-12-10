@@ -3,8 +3,8 @@
 <TargetFramework>net10.0-android</TargetFramework>
 <OutputType>Exe</OutputType>
 <ApplicationId>hu.mergeit.techempire</ApplicationId>
-<ApplicationVersion>2</ApplicationVersion>
-<ApplicationDisplayVersion>0.2.0</ApplicationDisplayVersion>
+<ApplicationVersion>3</ApplicationVersion>
+<ApplicationDisplayVersion>0.3.0</ApplicationDisplayVersion>
 <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
 <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
 <AndroidPackageFormats>apk</AndroidPackageFormats>
@@ -15,6 +15,8 @@
 <ItemGroup>
 <AndroidResource Include="../Assets/Launcher.png" Link="Resources/drawable-nodpi/launcher.png" />
 <EmbeddedResource Include="../Assets/Resources/Campus.png" LogicalName="campus.png"/>
+<EmbeddedResource Include="../Assets/Resources/Traffic.png" LogicalName="traffic.png"/>
+<EmbeddedResource Include="../Assets/Resources/District.png" LogicalName="district.png"/>
 <Compile Include="../Assets/Workshop*.cs"/>
 <EmbeddedResource Include="../Assets/Resources/Workshop.png" LogicalName="workshop.png"/>
 <EmbeddedResource Include="../Assets/Resources/Balance.json" LogicalName="balance.json"/>
