@@ -19,20 +19,28 @@ public partial class WorkshopUI {
  string L(string hu,string en,string de)=>S.language==0?hu:S.language==1?en:de;
  string Name(int id)=>id>14?Catalog.Label(id,S.language):L("Patchkábel|Gyors kábel|Kábeldob|Optikai köteg|Mini router|Wi-Fi router|Duó router|Nova router|Retro PC|Irodai PC|Gamer PC|Szervertorony|Hálózati láda|PC-láda","Patch cable|Fast cable|Cable reel|Fiber bundle|Mini router|Wi-Fi router|Duo router|Nova router|Retro PC|Office PC|Gaming PC|Server tower|Network kit|PC kit","Patchkabel|Datenkabel|Kabelrolle|Glasfaser|Mini-Router|WLAN-Router|Duo-Router|Nova-Router|Retro-PC|Büro-PC|Gaming-PC|Server|Netzwerkkiste|PC-Kiste").Split('|')[id-1];
  public WorkshopUI(Rules rules,Saves storage,Action vibrate){
- game=new Game(rules,Now);saves=storage;buzz=vibrate;saves.Load(game);game.Tick(Now);SortOrders();Save();
+ game=new Game(rules,Now);saves=storage;buzz=vibrate;bool loaded=saves.Load(game);game.Tick(Now);SortOrders();InitGuide(loaded);Save();
  }
- public void Save(){try{saves.Save(game);failed=false;}catch(Exception){failed=true;}}
+ public void Save(){if(practice!=null)return;
+  try{saves.Save(game);failed=false;}catch(Exception error){
+   failed=true;
+#if ANDROID
+   Android.Util.Log.Error("MergeIT",error.GetType().Name+" saving workshop");
+#else
+   System.Diagnostics.Debug.WriteLine(error);
+#endif
+  }}
  public void Update(float t){clock=t;if(!scrolling)offset+=(target-offset)*.28f;int week=S.week;if(game.Tick(Now))Save();if(S.week!=week&&(page==9||page==10)){page=9;Cancel();}}
  void Info(string msg){toast=msg;toastEnd=clock+2.2f;}
- void Done(int i=-1,string clip="tap"){SortOrders();Sound(clip);selected=i;flash=i;until=clock+.38f;Save();if(S.vibration)buzz?.Invoke();}
+ void Done(int i=-1,string clip="tap"){SortOrders();Sound(clip);selected=i;flash=i;until=clock+.38f;if(!Guiding)Save();if(S.vibration)buzz?.Invoke();}
  float Cell=>Math.Min(658f/R.columns,846f/R.rows);
  float Left=>(700-R.columns*Cell)/2;
  int Hit(float a,float b)=>a<Left||a>=700-Left||b<246||b>=246+Cell*R.rows?-1:(int)((b-246)/Cell)*R.columns+(int)((a-Left)/Cell);
- public void Down(float a,float b){volumeDrag=page==3&&a>=144&&a<=555?(b>=349&&b<=442?0:b>=618&&b<=711?1:-1):-1;StartMap(a,b);festivalStart=page==10?FestivalHit(a,b):-1;orderMoved=false;scrolling=page==0&&b>=88&&b<=233;origin=offset;x=startX=a;y=startY=b;dragging=false;down=page==0&&helpItem<0?Hit(a,b):-1;if(down>=S.open||down>=0&&S.board[down]==0)down=-1;}
- public void Drag(float a,float b){x=a;y=b;if(volumeDrag>=0){VolumeAt(a);return;}if(mapDrag){PanMap(a,b);return;}if(scrolling&&Math.Abs(a-startX)+Math.Abs(b-startY)>16)orderMoved=true;if(scrolling)offset=Math.Max(0,Math.Min(6*334,origin+startX-a));if(down>=0&&Math.Abs(a-startX)+Math.Abs(b-startY)>14)dragging=true;}
- public void Cancel(){volumeDrag=-1;festivalStart=-1;mapDrag=false;scrolling=false;dragging=false;down=-1;}
- public void Up(float a,float b){
- Drag(a,b);
+ void GameDown(float a,float b){volumeDrag=page==3&&a>=144&&a<=555?(b>=349&&b<=442?0:b>=618&&b<=711?1:-1):-1;StartMap(a,b);festivalStart=page==10?FestivalHit(a,b):-1;orderMoved=false;scrolling=page==0&&b>=88&&b<=233;origin=offset;x=startX=a;y=startY=b;dragging=false;down=page==0&&helpItem<0?Hit(a,b):-1;if(down>=S.open||down>=0&&S.board[down]==0)down=-1;}
+ void GameDrag(float a,float b){x=a;y=b;if(volumeDrag>=0){VolumeAt(a);return;}if(mapDrag){PanMap(a,b);return;}if(scrolling&&Math.Abs(a-startX)+Math.Abs(b-startY)>16)orderMoved=true;if(scrolling)offset=Math.Max(0,Math.Min(6*334,origin+startX-a));if(down>=0&&Math.Abs(a-startX)+Math.Abs(b-startY)>14)dragging=true;}
+ public void Cancel(){guideTouch=false;volumeDrag=-1;festivalStart=-1;mapDrag=false;scrolling=false;dragging=false;down=-1;}
+ void GameUp(float a,float b){
+ GameDrag(a,b);
  if(volumeDrag>=0){if(volumeDrag==1)Sound("tap");Cancel();Save();return;}
  if(page==10&&startY>=93&&startY<1174){FestivalUp(a,b);Cancel();return;}
  if(mapDrag&&mapMoved){Cancel();return;}
@@ -86,7 +94,8 @@ public partial class WorkshopUI {
  void T(string t,float a,float b,float z=23,int c=white)=>p.Text(t,a,b,z,c);
  void I(int id,float a,float b,float size)=>p.Icon(id,a,b,size);
  void Button(string t,float a,float b,float w,float h,int c,int fg=ink){B(a,b+5,w,h,0x0b1934);B(a,b,w,h,c);T(t,a+w/2,b+h/2,22,fg);}
- public void Draw(Surface surface){
+ public void Draw(Surface surface){DrawScene(surface);if(Guiding)DrawGuide();}
+ public void DrawScene(Surface surface){
  p=surface;B(0,0,700,1240,ink,0);
  B(10,12,249,66,blue);I(15,47,45,63);T("MergeIT",153,31,24,mint);T(L("Beállítások","Settings","Optionen")+"  ›",155,58,22,white);
  B(274,16,148,60,blue);T(S.energy+" / "+R.capacity,348,37,23,gold);

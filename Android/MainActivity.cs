@@ -25,7 +25,7 @@ public class MainActivity:Activity {
  return w;
  }}
 }
-public class Table:View,TechEmpire.Surface {
+public class Table:View,TechEmpire.Surface,TechEmpire.SoftFocus {
  public WorkshopUI ui;
  Bitmap atlas,campus,traffic,district,festivals,hardware,stations;
  public WorkshopSound sound;
@@ -34,7 +34,15 @@ public class Table:View,TechEmpire.Surface {
  bool multi;float distance;
  int stage;long next;
  Paint paint=new Paint(PaintFlags.AntiAlias|PaintFlags.FilterBitmap);
- Canvas canvas;
+ Canvas canvas,blurCanvas;
+ Bitmap blurred;
+ public void Fog(float x,float y,float width,float height){
+  if(blurred==null)return;
+  canvas.Save();
+  canvas.ClipOutRect(x,y,x+width,y+height);
+  dst.Set(0,0,700,1240);
+  canvas.DrawBitmap(blurred,null,dst,paint);canvas.Restore();
+ }
  Rect src=new Rect();RectF dst=new RectF();
  float scale=1,ox,oy;
  public Table(Context context):base(context){
@@ -70,7 +78,17 @@ public class Table:View,TechEmpire.Surface {
  long ms=SystemClock.UptimeMillis();
  if(stage<3&&ms>=next)Step();
  if(stage<3||ms<next)Intro.Show(this,stage,ms%1000000/1000f);
- else{ui.Update(ms%100000000/1000f);ui.Draw(this);}c.Restore();PostInvalidateOnAnimation();
+ else{
+  ui.Update(ms%100000000/1000f);
+  if(ui.Guiding){
+   if(blurred==null){
+    blurred=Bitmap.CreateBitmap(140,248,Bitmap.Config.Argb8888);
+    blurCanvas=new Canvas(blurred);blurCanvas.Scale(.2f,.2f);
+   }
+   canvas=blurCanvas;ui.DrawScene(this);canvas=c;
+  }
+  ui.Draw(this);
+ }c.Restore();PostInvalidateOnAnimation();
  }
  public override bool OnTouchEvent(MotionEvent e){
  if(ui==null||SystemClock.UptimeMillis()<next)return true;
@@ -97,7 +115,7 @@ public class Table:View,TechEmpire.Surface {
  public void Line(float x,float y,float endX,float endY,float width,int color){
  paint.Color=Col(color);paint.StrokeWidth=width;canvas.DrawLine(x,y,endX,endY,paint);
  }
- static Color Col(int rgb)=>new Color(unchecked((int)0xff000000)|rgb);
+ static Color Col(int rgb)=>new Color(rgb<0?rgb:unchecked((int)0xff000000)|rgb);
  public void Box(float x,float y,float w,float h,int color,float r){paint.Color=Col(color);canvas.DrawRoundRect(x,y,x+w,y+h,r,r,paint);}
  public void Text(string s,float x,float y,float size,int color){paint.Color=Col(color);paint.TextSize=size;canvas.DrawText(s,x,y-(paint.Ascent()+paint.Descent())/2,paint);}
  public void Icon(int id,float x,float y,float size){

@@ -65,7 +65,7 @@ public sealed class EmpirePlayer:MonoBehaviour,Surface {
  GUIUtility.RotateAroundPivot(Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg,new Vector2(x,y));
  Box(x,y-width*.5f,d.magnitude,width,color,0);GUI.matrix=old;
  }
- static Color C(int rgb)=>new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
+ static Color C(int rgb)=>new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,rgb<0?(byte)(rgb>>24):(byte)255);
  public void Box(float x,float y,float w,float h,int color,float radius)=>GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,C(color),0,radius);
  public void Text(string s,float x,float y,float size,int color){
  style.fontSize=Mathf.RoundToInt(size);style.normal.textColor=C(color);

@@ -1,6 +1,18 @@
 # MergeIT · Tech Empire
 
-Magyar nyelvű, offline merge játék. A 0.6.0 változatban a garázsból nyolc fejezet alatt épül fel az Auróra informatikai központ. A Unity projekt és a külön .NET Android alkalmazás ugyanazt a C# játékszabályt, felületet, grafikát és induló adatokat használja.
+Magyar nyelvű, offline merge játék. A 0.7.0 változatban a garázsból nyolc fejezet alatt épül fel az Auróra informatikai központ. A Unity projekt és a külön .NET Android alkalmazás ugyanazt a C# játékszabályt, felületet, grafikát és induló adatokat használja.
+
+## Lili oktatása
+
+Új játékban a betöltés után 42 lépéses, interaktív bemutató indul. A türkiz keret jelzi, hol koppints vagy húzz. A magyarázatoknál a **Tovább** gombbal léphetsz. Az első átadás, a 120 érmés szervizépítés és az első PC a saját játékállásod része. Kilépés után onnan folytathatod, ahol abbahagytad.
+
+Frissítéskor a játék egyszer felajánlja a gyakorlást. A **Beállítások → Oktatás újra** külön gyakorlótáblát indít. A gyakorlás nem módosítja a saját műhelyedet, és kilépéskor véget ér. Az **Átugrás** lezárja a bemutatót és kikapcsolja a későbbi tippeket. A **Beállítások → Tippek** kapcsolóval visszakapcsolhatod őket.
+
+A fejezetek, az új rendelési szintek, az első eladás és fejlesztés, a megtelt tábla, a városi építkezés és a négy esemény saját útmutatót kapott. Androidon a kiemelésen kívül homályos és sötét a kép, a Unity-változatban sötétítés látható.
+
+| Oktatás frissítés után | Az első összevonás |
+|---|---|
+| ![Gyakorlás](Practice.png) | ![Routerek összevonása](Tutorial.png) |
 
 ## Első rendelés
 
@@ -109,6 +121,6 @@ Android 8 vagy újabb, ARM64 vagy x86_64. Fejlesztői aláírású tesztcsomag.
 
 ## Tesztállapot és határok
 
-2163 sikeres automatikus ellenőrzés, köztük mind a 16 forduló megoldása és a rajzolási kód futtatása. Pixel 5 API 31 x86_64 emulátoron ellenőriztem a 0.5.0 mentésének átvételét és az új, vektoros M ikont az alkalmazáslistában. Új játékban az első átadást, a szerviz megnyitását és a PC gyártását is kipróbáltam. A játék helyi fájlokból indul és offline használható. Az indítóképernyő a grafika, majd a konfiguráció és a mentés betöltését mutatja, lépésenként 400 ms szünettel.
+2351 sikeres automatikus ellenőrzés, köztük mind a 16 forduló megoldása és a rajzolási kód futtatása. Pixel 5 API 31 x86_64 emulátoron ellenőriztem a 0.6.0 mentésének átvételét, az oktatást, a folytatást a 10. lépéstől az alkalmazás leállítása után, valamint a gyakorlás átugrását. A játék helyi fájlokból indul és offline használható. Az indítóképernyő a grafika, majd a konfiguráció és a mentés betöltését mutatja, lépésenként 400 ms szünettel.
 
 Az APK a .NET Android változat. A Unity-forrás helyi Editor DLL-ekkel lefordult. Unity futáspróba, fizikai telefonos teszt és Play-kiadás még nincs. Az APK-t eltávolítás nélkül telepítsd az előző GitHub-verzióra. A későbbi Play-kiadás külön aláírása miatt előtte mentésátvitelt kell tervezni.

@@ -69,7 +69,7 @@ try{
  File.WriteAllText(Path.Combine(folder.FullName,"workshop.json"),JsonSerializer.Serialize(old.s,o));
  var store=new Saves(folder.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
  Check(store.Load(g)&&g.s.version==6&&g.s.gold==844&&g.Job(0)==0,"v1 migration");
- store.Save(g);var ui=new WorkshopUI(r,store,null);
+ store.Save(g);var ui=new WorkshopUI(r,store,null);ui.Down(160,1145);ui.Up(160,1145);
  ui.Down(585,155);ui.Drag(100,155);ui.Up(100,155);
  Check(ui.game.s.done==7,"swipe does not deliver");
  ui.Down(211,1200);ui.Up(211,1200);ui.Down(330,120);ui.Up(330,120);ui.Down(250,960);ui.Up(250,960);
@@ -83,7 +83,7 @@ try{
  var store=new Saves(cityDir.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
  var previous=new Game(r,now);previous.s.version=2;Array.Clear(previous.s.board,21,6);previous.s.board[6]=14;Array.Resize(ref previous.s.stock,2);Array.Resize(ref previous.s.ready,2);previous.s.plots=null;previous.s.campus=3;previous.s.gold=480;
  File.WriteAllText(Path.Combine(cityDir.FullName,"workshop.json"),JsonSerializer.Serialize(previous.s,o));
- var ui=new WorkshopUI(r,store,null);
+ var ui=new WorkshopUI(r,store,null);ui.Down(160,1145);ui.Up(160,1145);
  Check(ui.game.s.version==6&&ui.game.s.plots.Length==8&&ui.game.s.campus==3&&ui.game.s.gold==480,"v2 migration");
  void Tap(float x,float y){ui.Down(x,y);ui.Up(x,y);}
  Tap(211,1200);ui.Down(345,521);ui.Drag(451,590);ui.Up(451,590);
@@ -117,7 +117,7 @@ try{
  var store=new Saves(helpDir.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
  var seed=new Game(r,now);
  store.Save(seed);
- var ui=new WorkshopUI(r,store,null);
+ var ui=new WorkshopUI(r,store,null);ui.Down(160,1145);ui.Up(160,1145);
  void Press(float a,float b){ui.Down(a,b);ui.Up(a,b);}
  Check(ui.ClientAt(0)==4,"ready customer first");
  Press(536,189);Check(ui.OnBoard&&ui.OpenHelp==0&&ui.game.s.done==0,"missing order inline");
@@ -177,7 +177,7 @@ try{
 var drawDir=Directory.CreateTempSubdirectory();
 try{
  var store=new Saves(drawDir.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
- var ui=new WorkshopUI(r,store,null);
+ var ui=new WorkshopUI(r,store,null);ui.Down(160,1145);ui.Up(160,1145);
  var screen=new DrawingProbe();
  void Press(float a,float b){ui.Down(a,b);ui.Up(a,b);}
  Press(211,1200);Press(350,335);ui.Draw(screen);
@@ -230,7 +230,7 @@ try{
  var saves=new Saves(upgradeDir.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
  File.WriteAllText(Path.Combine(upgradeDir.FullName,"workshop.json"),JsonSerializer.Serialize(legacy.s,o));
  Check(saves.Load(catalog)&&catalog.s.stock.Length==8&&catalog.s.stock[0]==2&&catalog.s.ready[1]==now+45&&catalog.s.board[3]==11&&catalog.s.bag[0]==4&&catalog.Found(12),"v4 inventory and timer migration");
- var ui=new WorkshopUI(r,saves,null);ui.Down(100,45);ui.Up(100,45);
+ var ui=new WorkshopUI(r,saves,null);ui.Down(160,1145);ui.Up(160,1145);ui.Down(100,45);ui.Up(100,45);
  ui.Down(552,279);ui.Up(552,279);ui.Down(170,662);ui.Drag(460,662);ui.Up(460,662);
  Check(!ui.game.s.musicOn&&ui.game.s.effectsVolume>70&&saves.Load(catalog)&&!catalog.s.musicOn&&catalog.s.effectsVolume==ui.game.s.effectsVolume,"persistent independent audio controls");
 }finally{upgradeDir.Delete(true);}
@@ -268,6 +268,93 @@ try{
  Check(updated.Job(0)==0&&updated.Job(2)==7&&updated.s.active.Distinct().Count()==8&&Enumerable.Range(0,8).SelectMany(updated.Items).All(v=>updated.Available(Catalog.Family(v))),"repair only blocked v5 orders");
  Check(updated.s.board.Count(v=>v>=13&&v<=20)==1,"remove premature v5 stations");
 }finally{migration.Delete(true);}
+var tourDir=Directory.CreateTempSubdirectory();
+try{
+ var store=new Saves(tourDir.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
+ var ui=new WorkshopUI(r,store,null);
+ void DragTo(float x,float y,float a,float b){ui.Down(x,y);ui.Drag(a,b);ui.Up(a,b);}
+ void Tap(float x,float y)=>DragTo(x,y,x,y);
+ var probe=new DrawingProbe();
+ void Step(int i,Action act,bool restart){
+  if(restart)ui=new WorkshopUI(r,store,null);
+  Check(ui.Guiding&&ui.game.s.tutorial==i,"checkpoint "+i);
+  ui.Update(i);ui.Draw(probe);
+  if(i==8){
+   DragTo(444,290,255,290);
+   Check(ui.game.s.board[4]==5&&ui.game.s.board[5]==5&&ui.game.s.tutorial==8,"invalid drag cannot alter board");
+  }
+  act();
+  Check(i==ui.GuideLength?!ui.Guiding:ui.game.s.tutorial==i+1,"step "+i+" "+ui.GuideAction);
+ }
+ void Tour(bool restart){
+  Step(1,()=>Tap(485,1145),restart);
+  Step(2,()=>Tap(485,1145),restart);
+  Step(3,()=>DragTo(550,152,145,152),restart);
+  Step(4,()=>Tap(60,153),restart);
+  Step(5,()=>Tap(349,468),restart);
+  Step(6,()=>Tap(485,1145),restart);
+  Step(7,()=>Tap(623,288),restart);
+  Step(8,()=>DragTo(444,290,540,290),restart);
+  Step(9,()=>Tap(219,193),restart);
+  Step(10,()=>Tap(485,374),restart);
+  Step(11,()=>Tap(67,292),restart);
+  Step(12,()=>Tap(160,292),restart);
+  Step(13,()=>Tap(484,1132),restart);
+  Step(14,()=>Tap(346,1201),restart);
+  Step(15,()=>Tap(109,389),restart);
+  Step(16,()=>Tap(86,1132),restart);
+  Step(17,()=>Tap(507,661),restart);
+  Step(18,()=>Tap(350,885),restart);
+  Step(19,()=>Tap(485,374),restart);
+  Step(20,()=>Tap(478,1201),restart);
+  Step(21,()=>Tap(622,318),restart);
+  Step(22,()=>Tap(610,1201),restart);
+  Step(23,()=>Tap(485,1145),restart);
+  Step(24,()=>Tap(214,1201),restart);
+  Step(25,()=>Tap(565,216),restart);
+  Step(26,()=>Tap(224,1103),restart);
+  Step(27,()=>Tap(485,374),restart);
+  Step(28,()=>Tap(350,126),restart);
+  Step(29,()=>Tap(485,1145),restart);
+  Step(30,()=>Tap(349,952),restart);
+  Step(31,()=>Tap(485,1145),restart);
+  Step(32,()=>Tap(574,126),restart);
+  Step(33,()=>Tap(485,374),restart);
+  Step(34,()=>Tap(350,971),restart);
+  Step(35,()=>Tap(485,1145),restart);
+  Step(36,()=>Tap(485,374),restart);
+  Step(37,()=>Tap(134,44),restart);
+  Step(38,()=>Tap(485,1145),restart);
+  Step(39,()=>Tap(485,1145),restart);
+  Step(40,()=>Tap(82,1201),restart);
+  Step(41,()=>Tap(67,574),restart);
+  Step(42,()=>Tap(485,1145),restart);
+ }
+ Tap(70,290);Check(ui.game.s.energy==100&&ui.game.s.tutorial==1,"guide blocks stray tap");
+ Tour(true);
+ Check(ui.game.s.done==1&&ui.game.s.campus==1&&ui.game.s.board.Contains(9)&&ui.game.s.gold==430,"live guide rewards");
+ Tap(105,50);Tap(160,192);
+ Check(ui.Practicing,"replay isolated");
+ Tour(false);
+ Check(!ui.Practicing&&store.Load(g)&&g.s.done==1&&g.s.gold==430&&g.s.campus==1,"practice preserves live progress");
+ Tap(210,1201);Tap(350,335);
+ for(int m=0;m<4;m++){
+  Tap(510,365+210*m);Check(ui.GuideAction=="hint","first festival guide");ui.Draw(probe);
+  Tap(480,370);Tap(85,125);Tap(510,365+210*m);Check(!ui.Guiding,"no repeated festival tip");Tap(85,125);
+ }
+ ui.game.s.done=3;Tap(210,1201);Tap(350,120);Tap(350,955);
+ Check(ui.GuideAction=="hint"&&ui.game.s.campus==2,"chapter unlock guide");
+ Tap(480,1145);Check(!ui.Guiding,"dismiss chapter hint");
+ g.s.tutorial=0;store.Save(g);ui=new WorkshopUI(r,store,null);
+ Check(ui.GuideAction=="offer","offer practice on upgrade");
+ Tap(480,1145);Tap(480,1145);Tap(155,1145);
+ Check(!ui.Guiding&&!ui.Practicing&&store.Load(g)&&g.s.gold==430&&g.s.tutorial==-1,"skip persists on upgrade");
+ var fresh=new Game(r,now);fresh.s.tutorial=8;store.Save(fresh);
+ ui=new WorkshopUI(r,store,null);Tap(150,1145);
+ Check(!ui.Guiding&&ui.game.s.tutorial==-1&&ui.game.s.board[4]==5,"skip mid tutorial without merge");
+ Tap(105,50);Tap(490,190);
+ Check(store.Load(g)&&g.s.tutorial==-2,"turn tips back on");
+}finally{tourDir.Delete(true);}
 Console.WriteLine(count+" checks passed");
 
 class DrawingProbe:Surface {

@@ -66,7 +66,7 @@ public partial class WorkshopUI {
   if(b>=185&&b<517){int k=(int)((b-185)/83)*2+(a>=350?1:0);if(k<=S.campus)station=game.StationAt(k);else if(k==S.campus+1)page=4;return;}
   if(b>=619&&b<813){
    int k=(int)((b-619)/97)*2+(a>=350?1:0);
-   if(k<Catalog.Outputs[station].Length&&game.Available(Catalog.Outputs[station][k])){S.output[station]=k;Save();}return;
+   if(k<Catalog.Outputs[station].Length&&game.Available(Catalog.Outputs[station][k])){S.output[station]=k;if(!Guiding)Save();}return;
   }
   if(b>=843&&b<=928){
    int slot=game.Make(station,Now);
@@ -81,7 +81,9 @@ public partial class WorkshopUI {
   }
  }
  void Settings(){
-  T(L("Beállítások","Settings","Einstellungen"),350,152,38,mint);
+  T(L("Beállítások","Settings","Einstellungen"),350,126,33,mint);
+  Button(L("Oktatás újra","Replay guide","Anleitung"),35,162,315,59,mint);
+  Button(L("Tippek","Hints","Tipps")+"   "+Switch(S.tutorial!=-1),360,162,305,59,blue,white);
   AudioRow(true,234);AudioRow(false,503);
   Button(L("Rezgés","Vibration","Vibration")+"   "+Switch(S.vibration),36,808,628,83,blue,white);
   Button(L("Nyelv","Language","Sprache")+"   •   "+new[]{"Magyar","English","Deutsch"}[S.language],36,916,628,83,blue,white);
@@ -106,6 +108,11 @@ public partial class WorkshopUI {
  AudioChanged?.Invoke();
  }
  void SettingsTap(float a,float b){
+  if(b>=162&&b<=221&&a>=35&&a<=665){
+   if(a<350)StartPractice();
+   else {S.tutorial=S.tutorial==-1?-2:-1;Save();}
+   return;
+  }
   bool music=b<503;float relative=b-(music?234:503);
   if(b>=234&&b<=737){
    if(relative>=18&&relative<=88&&a>=478){

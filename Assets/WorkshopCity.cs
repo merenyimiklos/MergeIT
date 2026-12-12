@@ -50,6 +50,10 @@ public partial class WorkshopUI {
  cx=(u-v)*DX;cy=(u+v)*DY;
  }
  public void ZoomAt(float a,float b,float ratio){
+ if(Guiding)return;
+ ZoomMap(a,b,ratio);
+ }
+ void ZoomMap(float a,float b,float ratio){
  if(page!=8||a<0||a>700||b<MapTop||b>MapTop+MapHeight||ratio<=0||float.IsNaN(ratio))return;
  float z=Clamp(zoom*ratio,.55f,1.85f);
  cx+=(a-350)*(1/zoom-1/z);cy+=(b-MapTop-409)*(1/zoom-1/z);
@@ -72,7 +76,7 @@ public partial class WorkshopUI {
  if(a<0||a>700)return;
  if(b>=MapTop&&b<MapTop+MapHeight){
  float y=b-MapTop;
- if(y<90&&a>=448){if(a<530)ZoomAt(350,583,.8f);else if(a<610)ZoomAt(350,583,1.25f);else{cx=cy=0;zoom=.92f;lot=-1;}return;}
+ if(y<90&&a>=448){if(a<530)ZoomMap(350,583,.8f);else if(a<610)ZoomMap(350,583,1.25f);else{cx=cy=0;zoom=.92f;lot=-1;}return;}
  if(y<82&&a<245){page=9;return;}
  if(Math.Abs(a-SX(-1,-1))<=Math.Max(80,90*zoom)&&Math.Abs(y-SY(-1,-1)+58*zoom)<100*zoom+15){page=9;return;}
  float best=1.1f;int found=-1;
