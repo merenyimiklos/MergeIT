@@ -1,0 +1,97 @@
+using System;
+using System.Linq;
+namespace TechEmpire {
+public static class Catalog {
+ public const int Families=20, Levels=10, Stations=8;
+ public static readonly int[][] Outputs={
+  new[]{0,1,3,14},new[]{2,11,12,13},new[]{5,6,10},new[]{4,8,9},
+  new[]{15,16},new[]{19},new[]{17},new[]{7,18}
+ };
+ public static readonly string[][] Names={
+  "Kábel|Router|PC|Switch|Szerver|Processzor|Memória|Videókártya|Merevlemez|SSD|Alaplap|Monitor|Laptop|Telefon|Tűzfal|Szerszám|Alkatrész|Robot|AI-modul|Adatbázis".Split('|'),
+  "Cable|Router|PC|Switch|Server|Processor|Memory|Graphics card|Hard disk|SSD|Motherboard|Monitor|Laptop|Phone|Firewall|Tool|Component|Robot|AI module|Database".Split('|'),
+  "Kabel|Router|PC|Switch|Server|Prozessor|Speicher|Grafikkarte|Festplatte|SSD|Mainboard|Monitor|Laptop|Telefon|Firewall|Werkzeug|Bauteil|Roboter|KI-Modul|Datenbank".Split('|')
+ };
+ public static readonly string[][] StationNames={
+  "Hálózati doboz|IT-raktár|PC-alkatrészek|Szerverterem|Szerszámosláda|Fejlesztői gép|Robotikai labor|AI-labor".Split('|'),
+  "Network kit|IT warehouse|PC parts|Server room|Toolbox|Developer desk|Robotics lab|AI lab".Split('|'),
+  "Netzwerkkiste|IT-Lager|PC-Teile|Serverraum|Werkzeugkiste|Entwickler-PC|Robotiklabor|KI-Labor".Split('|')
+ };
+ static readonly string[] Models={"Pico","Nano","Duo","Nova","Vector","Pulse","Atlas","Nexus","Helios","Aurora"};
+ static readonly int[] FamilyIcons={4,8,11,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,105};
+ public static int ID(int family,int tier)=>family<3&&tier<=4?1+family*4+tier-1:1000+family*10+tier;
+ public static int Family(int id)=>id<=12?(id-1)/4:(id-1001)/10;
+ public static int Tier(int id)=>id<=12?(id-1)%4+1:(id-1001)%10+1;
+ public static bool Item(int id)=>id>=1&&id<=12||id>=1001&&id<=1200&&ID(Family(id),Tier(id))==id;
+ static readonly int[] AdvancedIcons={106,107,108,109,110,111,84,112};
+ public static int Icon(int id){
+  if(id>=13&&id<=20)return 97+id-13;
+  if(id<=12)return id;
+  int family=Family(id);
+  return family<AdvancedIcons.Length&&Tier(id)>=7?AdvancedIcons[family]:FamilyIcons[family];
+ }
+ public static int Source(int id){int f=Family(id);return Array.FindIndex(Outputs,row=>Array.IndexOf(row,f)>=0);}
+ static readonly string[][] HungarianModels={
+  "Patchkábel|Gyors kábel|Kábeldob|Optikai köteg|CAT7 tekercs|CAT8 tekercs|Multimódusú szál|Egymódusú szál|Optikai törzskábel|Optikai gerinc".Split('|'),
+  "Mini router|Wi-Fi router|Duó router|Nova router|Wi-Fi 6 router|Wi-Fi 7 router|Irodai router|Rack router|Vállalati router|Gerincrouter".Split('|'),
+  "Retro PC|Irodai PC|Gamer PC|Szervertorony|Kompakt PC|Prémium gamer PC|Munkaállomás|Renderállomás|AI-munkaállomás|Szupergép".Split('|'),
+  "Mini switch|Asztali switch|16 portos switch|24 portos switch|48 portos switch|Smart switch|PoE switch|Optikai switch|L3 switch|Core switch".Split('|'),
+  "Mini szerver|Otthoni szerver|NAS|Toronyszerver|Rack szerver|Blade szerver|Kis klaszter|Virtuális klaszter|Felhőfürt|AI-szerverpark".Split('|'),
+  "Egymagos CPU|Kétmagos CPU|Négymagos CPU|Mobil CPU|Hatmagos CPU|Nyolcmagos CPU|Render CPU|Szerver CPU|Chiplet CPU|Auróra CPU".Split('|'),
+  "RAM-lapka|Mini DIMM|Asztali DIMM|DDR-modul|Duál RAM|Gyors RAM|ECC RAM|Szerver RAM|HBM-tömb|Memóriabank".Split('|'),
+  "Mini VGA|Passzív VGA|Irodai GPU|Játékos GPU|Dupla GPU|Turbó GPU|Renderkártya|AI-gyorsító|Tensor-kártya|GPU-fürt".Split('|'),
+  "Mikrolemez|Mobil HDD|Asztali HDD|Archív HDD|Gyors HDD|NAS-lemez|Pro NAS-lemez|Szerverlemez|RAID-polc|Lemeztorony".Split('|'),
+  "Flash-modul|Mini SSD|SATA SSD|M.2 SSD|NVMe SSD|Gyors NVMe|Pro NVMe|U.2 SSD|Szerver SSD|Flash-tömb".Split('|'),
+  "Tesztlap|Mini alaplap|Irodai lap|ATX alaplap|Játékos lap|Tuninglap|Pro alaplap|Duál CPU-lap|Szerverlap|Klaszterlap".Split('|'),
+  "CRT-monitor|Mini LCD|HD-monitor|Full HD kijelző|IPS-monitor|QHD-monitor|4K-monitor|OLED-monitor|8K-monitor|Videófal".Split('|'),
+  "Netbook|Alap laptop|Mobil iroda|Ultrabook|Alkotói laptop|Játékos laptop|Pro laptop|Mobil munkaállomás|AI-laptop|Auróra mobilgép".Split('|'),
+  "Gombos mobil|Zsebmobil|Okostelefon|LTE-telefon|5G-telefon|Kameramobil|Pro telefon|Hajlítható mobil|AI-telefon|Auróra telefon".Split('|'),
+  "Mini tűzfal|Otthoni tűzfal|Szűrődoboz|Irodai tűzfal|VPN-átjáró|Pro tűzfal|Rack tűzfal|Dupla átjáró|Vállalati tűzfal|Tűzfalfürt".Split('|'),
+  "Bitfej|Csavarhúzó|Krimpelő|Kábelteszter|Multiméter|Forrasztópáka|Mérőállomás|Optikai mérő|Szervizállomás|Diagnosztikai pad".Split('|'),
+  "Alátét|Csavar|Távtartó|Csatlakozó|Adapter|Szerelőkeret|Hűtőborda|Hőcső|Hűtőmodul|Hőcserélő".Split('|'),
+  "Szervomotor|Hajtómű|Markoló|Robotkar|Mini robot|Futárrobot|Szerelőrobot|Kutatórobot|Robotcella|Robotraj".Split('|'),
+  "Súlymodul|Neuronmag|Perceptron|Tanulómodul|Képosztályozó|Hangmodell|Nyelvi modell|Multimodális AI|Modellfürt|Auróra AI".Split('|'),
+  "Adattábla|Helyi tár|Indexelt tár|SQL-tár|Dokumentumtár|Adatpiac|Replikált tár|Adattárház|Elosztott tár|Adattó".Split('|')
+ };
+ public static string Label(int id,int language)=>language==0?HungarianModels[Family(id)][Tier(id)-1]:Names[language][Family(id)]+" "+Models[Tier(id)-1];
+}
+public partial class Game {
+ public void ExpandWorkshop(){
+  s.stock=Expand(s.stock,r.charges);Array.Resize(ref s.ready,Catalog.Stations);
+  s.stationLevels=Enumerable.Repeat(1,Catalog.Stations).ToArray();
+  s.output=new int[Catalog.Stations];s.discovered=new int[Catalog.Families];
+  for(int id=1;id<=12;id++)if((s.seen&(1<<(id-1)))!=0)Discover(id);
+  foreach(var id in s.board.Concat(s.bag))Discover(id);
+  for(int g=2;g<Catalog.Stations;g++)PlaceStation(g);
+  s.musicOn=s.effectsOn=true;s.musicVolume=35;s.effectsVolume=65;
+ }
+ static int[] Expand(int[] values,int defaultValue){
+  var result=Enumerable.Repeat(defaultValue,Catalog.Stations).ToArray();
+  Array.Copy(values,result,Math.Min(values.Length,result.Length));return result;
+ }
+ public bool PlaceStation(int g){
+  if(g<2||g>=Catalog.Stations||Array.IndexOf(s.board,g+13)>=0)return false;
+  int i=s.open>21?Array.IndexOf(s.board,0,21,s.open-21):-1;
+  if(i<0)i=Empty();
+  if(i<0)return false;
+  undo=-1;s.board[i]=g+13;return true;
+ }
+ public int Capacity(int g)=>r.charges+2*(s.stationLevels[g]-1);
+ public bool ImproveStation(int g){
+  if(g<0||g>=Catalog.Stations||s.stationLevels[g]>=5)return false;
+  int cost=80*s.stationLevels[g];if(s.gold<cost)return false;
+  undo=-1;s.gold-=cost;s.stationLevels[g]++;return true;
+ }
+ public int Make(int g,long now){
+  Tick(now);int slot=Empty();
+  if(g<0||g>=Catalog.Stations||slot<0||s.energy<r.cost||s.stock[g]<=0)return -1;
+  undo=-1;if(s.energy==r.capacity)s.tick=now;s.energy-=r.cost;
+  int family=Catalog.Outputs[g][s.output[g]];
+  int cap=Capacity(g);
+  int tier=s.stationLevels[g]>1&&(cap-s.stock[g]+1)%4==0?Math.Min(3,s.stationLevels[g]-1):1;
+  if(--s.stock[g]==0)s.ready[g]=now+Math.Max(1,Cooldown-3*(s.stationLevels[g]-1));
+  s.board[slot]=Catalog.ID(family,tier);Discover(s.board[slot]);return slot;
+ }
+ public bool Found(int id)=>(s.discovered[Catalog.Family(id)]&(1<<(Catalog.Tier(id)-1)))!=0;
+}
+}

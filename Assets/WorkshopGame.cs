@@ -14,7 +14,9 @@ namespace TechEmpire {
  public int[] jobs=new int[8],active;
  public int[] plots=new int[8];
  public FestivalRun[] festivals;
- public int version=4,energy,gold,gems,xp,done,open,phase,language,seen;
+ public int[] discovered,stationLevels,output;
+ public bool musicOn=true,effectsOn=true;public int musicVolume=35,effectsVolume=65;
+ public int version=5,energy,gold,gems,xp,done,open,phase,language,seen;
  public long tick;
  public int[] board,bag,stock;
  public long[] ready=new long[2];
@@ -29,10 +31,19 @@ public partial class Game {
  s=new State{board=new int[r.rows*r.columns],bag=new int[r.storage],energy=r.capacity,gold=r.coins,gems=r.gems,tick=now,stock=new[]{r.charges,r.charges},open=r.rows*r.columns-r.locked};
  int[] start={13,1,1,0,5,5,14,0,2,0,9,0,9,0,1,0,0,0,0,0,1};
  Array.Copy(start,s.board,Math.Min(start.Length,s.open));
- foreach(var v in s.board)Discover(v);PrepareJobs();ResetFestivals();
+ ExpandWorkshop();PrepareRecipes();PrepareJobs();ResetFestivals();
  }
- public bool Valid(State a)=>a!=null&&(a.version==1||(a.version==2||(a.version==3||a.version==4&&ValidEvents(a.festivals))&&ValidPlots(a.plots))&&a.jobs?.Length==8&&a.jobs.All(x=>x>=0)&&a.campus>=0&&a.campus<=7&&a.streak>=0&&a.streak<=7)&&a.board?.Length==r.rows*r.columns&&a.open>=7&&a.open<=a.board.Length&&a.bag?.Length==r.storage&&a.stock?.Length==2&&a.ready?.Length==2&&a.board.All(v=>v>=0&&v<=14)&&a.board.Count(v=>v==13)==1&&a.board.Count(v=>v==14)==1&&a.bag.All(v=>v>=0&&v<=12)&&a.language>=0&&a.language<3&&a.done>=0&&a.energy>=0&&a.energy<=r.capacity&&a.gold>=0&&a.tick>0;
- void Discover(int v){if(v>0)s.seen|=1<<(v-1);}
+ public bool Valid(State a)=>a!=null&&(a.version==1||(a.version==2||(a.version==3||(a.version==4||a.version==5&&ValidWorkshop(a))&&ValidEvents(a.festivals))&&ValidPlots(a.plots))&&a.jobs?.Length==8&&a.jobs.All(x=>x>=0)&&a.campus>=0&&a.campus<=7&&a.streak>=0&&a.streak<=7)&&a.board?.Length==r.rows*r.columns&&a.open>=7&&a.open<=a.board.Length&&a.bag?.Length==r.storage&&a.stock?.Length==(a.version<5?2:8)&&a.ready?.Length==(a.version<5?2:8)&&a.board.All(v=>v==0||v>=13&&v<=(a.version==5?20:14)||Catalog.Item(v))&&a.board.Count(v=>v==13)==1&&a.board.Count(v=>v==14)==1&&a.bag.All(v=>v==0||Catalog.Item(v))&&a.language>=0&&a.language<3&&a.done>=0&&a.energy>=0&&a.energy<=r.capacity&&a.gold>=0&&a.tick>0;
+ static bool ValidWorkshop(State a){
+  if(a.discovered?.Length!=20||a.stationLevels?.Length!=8||a.output?.Length!=8)return false;
+  return Enumerable.Range(0,8).All(g=>a.stationLevels[g]>=1&&a.stationLevels[g]<=5&&a.output[g]>=0&&a.output[g]<Catalog.Outputs[g].Length)
+   &&a.musicVolume>=0&&a.musicVolume<=100&&a.effectsVolume>=0&&a.effectsVolume<=100;
+ }
+ void Discover(int v){
+  if(!Catalog.Item(v))return;
+  if(v<=12)s.seen|=1<<(v-1);
+  s.discovered[Catalog.Family(v)]|=1<<(Catalog.Tier(v)-1);
+ }
  public bool Tick(long now){
  bool changed=Calendar(now);
  if(s.energy==r.capacity)s.tick=now;
@@ -40,30 +51,27 @@ public partial class Game {
  long n=(now-s.tick)/EnergyInterval;
  s.energy=(int)Math.Min(r.capacity,s.energy+n);
  s.tick=s.energy==r.capacity?now:s.tick+n*EnergyInterval;changed=true;}
- for(int i=0;i<2;i++)if(s.ready[i]>0&&now>=s.ready[i]){s.stock[i]=r.charges;s.ready[i]=0;changed=true;}
+ for(int i=0;i<s.ready.Length;i++)if(s.ready[i]>0&&now>=s.ready[i]){s.stock[i]=Capacity(i);s.ready[i]=0;changed=true;}
  return changed;
  }
  public int Empty()=>Array.IndexOf(s.board,0,0,s.open);
- public static bool Pair(int a,int b)=>a==b&&a>0&&a<=12&&a%4!=0;
+ public static bool Pair(int a,int b)=>a==b&&Catalog.Item(a)&&Catalog.Tier(a)<10;
  public bool Move(int i,int j){
  if(i<0||j<0||i>=s.open||j>=s.open||i==j||s.board[i]==0)return false;
  undo=-1;int a=s.board[i],b=s.board[j];bool merge=Pair(a,b);if(merge)s.merges++;
- s.board[i]=merge?0:b;s.board[j]=merge?a+1:a;Discover(s.board[j]);return true;
+ s.board[i]=merge?0:b;s.board[j]=merge?Catalog.ID(Catalog.Family(a),Catalog.Tier(a)+1):a;Discover(s.board[j]);return true;
  }
  public int Produce(int i,long now){
- Tick(now);int g=s.board[i]-13,j=Empty();
- if(g<0||g>1||j<0||s.energy<r.cost||s.stock[g]<=0)return -1;
- undo=-1;if(s.energy==r.capacity)s.tick=now;s.energy-=r.cost;
- if(--s.stock[g]==0)s.ready[g]=now+Cooldown;
- int v=g==1?9:(s.phase++%2==0?1:5);
- s.board[j]=v;Discover(v);return j;
+ if(i<0||i>=s.open)return -1;
+ int g=s.board[i]-13;
+ return g>=0&&g<Catalog.Stations?Make(g,now):-1;
  }
  public int Order=>Job(0);
  public int[] Needs=>Items(0);
  public int[] Match()=>Match(0);
  public bool Deliver()=>Deliver(0,DateTimeOffset.UtcNow.ToUnixTimeSeconds());
  public bool Store(int i){
- int j=Array.IndexOf(s.bag,0);if(j<0||i<0||s.board[i]<1||s.board[i]>12)return false;
+ int j=Array.IndexOf(s.bag,0);if(j<0||i<0||!Catalog.Item(s.board[i]))return false;
  undo=-1;s.bag[j]=s.board[i];s.board[i]=0;return true;
  }
  public int Take(int j){
@@ -71,8 +79,8 @@ public partial class Game {
  undo=-1;s.board[i]=s.bag[j];s.bag[j]=0;return i;
  }
  public bool Sell(int i){
- if(i<0||s.board[i]<1||s.board[i]>12)return false;
- last=s.board[i];price=1<<((last-1)%4);s.gold+=price;s.board[i]=0;undo=i;return true;
+ if(i<0||!Catalog.Item(s.board[i]))return false;
+ last=s.board[i];price=1<<(Catalog.Tier(last)-1);s.gold+=price;s.board[i]=0;undo=i;return true;
  }
  public void Undo(){if(undo>=0){s.board[undo]=last;s.gold-=price;undo=-1;}}
 }
@@ -84,7 +92,7 @@ public class Saves {
  if(!File.Exists(f))continue;var state=decode(File.ReadAllText(f));
  if(game.Valid(state)){if(state.version==1){state.jobs=new int[8];state.jobs[0]=state.done%6;state.version=2;}
  if(state.version==2){state.plots=new int[8];state.version=3;}
- game.s=state;if(state.version==3){state.version=4;game.ResetFestivals();}game.PrepareJobs();return true;}
+ game.s=state;if(state.version==3){state.version=4;game.ResetFestivals();}if(state.version==4){game.ExpandWorkshop();state.version=5;}game.PrepareJobs();return true;}
  }catch(Exception){}
  return false;
  }

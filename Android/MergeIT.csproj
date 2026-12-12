@@ -4,8 +4,8 @@
 <OutputType>Exe</OutputType>
 <ApplicationTitle>MergeIT</ApplicationTitle>
 <ApplicationId>hu.mergeit.techempire</ApplicationId>
-<ApplicationVersion>4</ApplicationVersion>
-<ApplicationDisplayVersion>0.4.0</ApplicationDisplayVersion>
+<ApplicationVersion>5</ApplicationVersion>
+<ApplicationDisplayVersion>0.5.0</ApplicationDisplayVersion>
 <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
 <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
 <AndroidPackageFormats>apk</AndroidPackageFormats>
@@ -19,6 +19,9 @@
 <EmbeddedResource Include="../Assets/Resources/Traffic.png" LogicalName="traffic.png"/>
 <EmbeddedResource Include="../Assets/Resources/District.png" LogicalName="district.png"/>
 <EmbeddedResource Include="../Assets/Resources/Festivals.png" LogicalName="festivals.png"/>
+<EmbeddedResource Include="../Assets/Resources/Hardware.png" LogicalName="hardware.png"/>
+<AndroidResource Include="../Assets/Resources/Audio/*.wav" Link="Resources/raw/%(Filename)%(Extension)" />
+<EmbeddedResource Include="../Assets/Resources/Stations.png" LogicalName="stations.png"/>
 <Compile Include="../Assets/Workshop*.cs"/>
 <EmbeddedResource Include="../Assets/Resources/Workshop.png" LogicalName="workshop.png"/>
 <EmbeddedResource Include="../Assets/Resources/Balance.json" LogicalName="balance.json"/>

@@ -4,20 +4,33 @@ namespace TechEmpire {
 public partial class Game {
  static readonly int[] first={0,1,7,3,6,2,8,4};
  int[][] recipes;
+ void PrepareRecipes(){
+  recipes=r.orders.Select(row=>Array.ConvertAll(row.Split(','),int.Parse)).ToArray();
+  var list=recipes.ToList();
+  for(int tier=1;tier<=10;tier++)for(int family=0;family<Catalog.Families;family++){
+   int primary=Catalog.ID(family,tier);
+   int side=Catalog.ID((family+3)%Catalog.Families,Math.Max(1,tier-2));
+   list.Add(new[]{primary,side});
+  }
+  recipes=list.ToArray();
+ }
+ public int RecipeCount=>recipes.Length;
+ public int BaseCoins(int n)=>n<r.payouts.Length?r.payouts[n]:25+15*(1<<(Catalog.Tier(recipes[n][0])-1));
+ public int BaseXP(int n)=>n<r.experience.Length?r.experience[n]:5+4*(1<<(Catalog.Tier(recipes[n][0])-1));
  public void PrepareJobs(){
- if(s.active?.Length==8&&s.active.All(x=>x>=0&&x<r.orders.Length)&&s.active.Distinct().Count()==8)return;
+ if(s.active?.Length==8&&s.active.All(x=>x>=0&&x<RecipeCount)&&s.active.Distinct().Count()==8)return;
  s.active=Enumerable.Repeat(-1,8).ToArray();
  for(int i=0;i<8;i++){
- int candidate=i==0?s.jobs[0]%6:first[i];
+ int candidate=i==0?s.jobs[0]%6:i==3||i==5||i==7?r.orders.Length+i+2:first[i];
  s.active[i]=FreeRecipe(candidate);
  }
  }
  int FreeRecipe(int candidate){
- for(int i=0;i<r.orders.Length;i++){
- int n=(candidate+i)%r.orders.Length;
- if(!s.active.Contains(n))return n;
+ for(int i=0;i<RecipeCount;i++){
+ int n=(candidate+i)%RecipeCount;
+ if(!s.active.Contains(n)&&(n<r.orders.Length||Catalog.Tier(recipes[n][0])<=Math.Min(10,2+s.done/5)))return n;
  }
- return candidate%r.orders.Length;
+ return candidate%RecipeCount;
  }
  public int Job(int customer)=>s.active[customer];
  public int[] Items(int customer){
@@ -38,7 +51,7 @@ public partial class Game {
  Calendar(now);undo=-1;
  foreach(int i in ids)s.board[i]=0;
  int n=Job(customer);s.gold+=Coins(n);s.xp+=Experience(n);
- s.active[customer]=FreeRecipe(n+5);s.jobs[customer]++;s.done++;s.dayCount++;s.weekCount++;
+ s.active[customer]=FreeRecipe(r.orders.Length+(s.done*7+customer*3)%20+20*((s.jobs[customer]+customer)%Math.Min(10,2+s.done/5)));s.jobs[customer]++;s.done++;s.dayCount++;s.weekCount++;
  s.open=Math.Min(s.open+1,s.board.Length);return true;
  }
  public bool CanBuild=>s.campus<7&&s.gold>=r.prices[s.campus]&&s.done>=r.milestones[s.campus];
@@ -54,8 +67,8 @@ public partial class Game {
  return changed;
  }
  public int GiftIndex=>s.lastGift==s.day?Math.Max(0,s.streak-1):s.lastGift==s.day-1?s.streak%7:0;
- public int Progress(int k)=>k==0?(s.lastGift<s.day?1:0):k==1?s.dayCount:k<5?s.weekCount:k==5?s.merges:Enumerable.Range(0,12).Count(i=>(s.seen&(1<<i))!=0);
- public static readonly int[] Goals={1,3,5,12,20,25,12},Gold={25,60,100,180,300,150,300},Gems={0,1,2,3,5,3,5};
+ public int Progress(int k)=>k==0?(s.lastGift<s.day?1:0):k==1?s.dayCount:k<5?s.weekCount:k==5?s.merges:s.discovered.Sum(mask=>Enumerable.Range(0,10).Count(i=>(mask&(1<<i))!=0));
+ public static readonly int[] Goals={1,3,5,12,20,25,200},Gold={25,60,100,180,300,150,300},Gems={0,1,2,3,5,3,5};
  public bool Claimed(int k)=>k==0?s.lastGift>=s.day:((k<5?s.claimed:s.medals)&(1<<k))!=0;
  public int Prize(int k)=>Gold[k]*(k==0?GiftIndex+1:1);
  public bool Claim(int k,long now){

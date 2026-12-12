@@ -14,14 +14,14 @@ public partial class WorkshopUI {
  "The garage is open. Get us online|and we can start repairing computers!~My students brought PCs for repair.|Let's open a shop next door!~Connect my clinic too. We need|a dedicated network office.~A hundred players signed up!|Let's host the tournament ourselves.~Three bakeries now share one shop.|We need a data center!~The plans are ready. Let's build|our first courier robot in a new lab.~The library wants to join the lab.|Bring all our workshops together!~Aurora Campus is open! Eight neighbors|built it all from one garage.",
  "Die Garage ist offen. Mit Internet|können wir morgen PCs reparieren!~Meine Klasse bringt alte PCs.|Eröffnen wir nebenan einen Laden!~Auch die Praxis braucht Internet.|Bauen wir ein Netzwerkbüro!~Hundert Spieler sind angemeldet!|Wir brauchen eigene Server.~Drei Bäckereien teilen sich einen Shop.|Wir brauchen ein Rechenzentrum!~Die Pläne sind fertig. Bauen wir|im Labor unseren ersten Lieferroboter!~Die Bibliothek möchte mitmachen.|Verbinden wir alle Werkstätten!~Das Aurora-Zentrum ist eröffnet!|Zu acht haben wir es geschafft.").Split('~')[i];
  void Orders(){
- for(int i=0;i<8;i++){
- float a=16+334*i-offset;if(a>698||a+326<0)continue;
+ for(int slot=0;slot<8;slot++){
+ int i=ClientAt(slot);float a=16+334*slot-offset;if(a>698||a+326<0)continue;
  int n=game.Job(i);var needs=game.Items(i);var ids=game.Match(i);bool ready=ids.All(v=>v>=0);
  B(a,91,326,128,ready?0x156c69:blue,22);
  I(17+i,a+46,146,83);T(people[i],a+46,199,18);
  for(int j=0;j<needs.Length;j++){
  float left=a+96+74*j;
- B(left,101,68,67,ids[j]>=0?mint:0x829dc0,13);B(left+4,105,60,59,0xe7f4ff,11);I(needs[j],left+34,134,54);}
+ B(left,101,68,67,ids[j]>=0?mint:0x829dc0,13);B(left+4,105,60,59,0xe7f4ff,11);ItemArt(needs[j],left+34,134,54);}
  if(ready)B(a+91,172,226,41,mint,13);
  T(ready?L("Átadás","Deliver","Liefern")+"  +"+game.Coins(n)+" ●":"+"+game.Coins(n)+"   /   "+game.Experience(n)+" XP",a+204,193,20,ready?ink:gold);
  }

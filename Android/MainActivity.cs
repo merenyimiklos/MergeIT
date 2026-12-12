@@ -16,7 +16,9 @@ public class MainActivity:Activity {
  base.OnCreate(b);table=new Table(this);SetContentView(table);
  table.SetOnApplyWindowInsetsListener(new Insets());
  }
- protected override void OnPause(){table?.ui?.Save();base.OnPause();}
+ protected override void OnResume(){base.OnResume();table?.AudioFocus(true);}
+ protected override void OnDestroy(){table?.sound?.Dispose();base.OnDestroy();}
+ protected override void OnPause(){table?.AudioFocus(false);table?.ui?.Save();base.OnPause();}
  class Insets:Java.Lang.Object,View.IOnApplyWindowInsetsListener {
  public WindowInsets OnApplyWindowInsets(View v,WindowInsets w){
  if(System.OperatingSystem.IsAndroidVersionAtLeast(30)){var i=w.GetInsets(WindowInsets.Type.SystemBars()|WindowInsets.Type.DisplayCutout());v.SetPadding(i.Left,i.Top,i.Right,i.Bottom);}
@@ -25,7 +27,10 @@ public class MainActivity:Activity {
 }
 public class Table:View,TechEmpire.Surface {
  public WorkshopUI ui;
- Bitmap atlas,campus,traffic,district,festivals;
+ Bitmap atlas,campus,traffic,district,festivals,hardware,stations;
+ public WorkshopSound sound;
+ bool active;
+ public void AudioFocus(bool value){active=value;sound?.SetForeground(active,ui?.game.s);}
  bool multi;float distance;
  int stage;long next;
  Paint paint=new Paint(PaintFlags.AntiAlias|PaintFlags.FilterBitmap);
@@ -42,7 +47,7 @@ public class Table:View,TechEmpire.Surface {
  }
  void Step(){
  if(stage==0)atlas=LoadAtlas("workshop.png");
- if(stage==1){campus=LoadAtlas("campus.png");traffic=LoadAtlas("traffic.png");district=LoadAtlas("district.png");festivals=LoadAtlas("festivals.png");}
+ if(stage==1){campus=LoadAtlas("campus.png");traffic=LoadAtlas("traffic.png");district=LoadAtlas("district.png");festivals=LoadAtlas("festivals.png");hardware=LoadAtlas("hardware.png");stations=LoadAtlas("stations.png");}
  if(stage==2){
  var context=Context;
  var options=new JsonSerializerOptions{IncludeFields=true};
@@ -50,6 +55,10 @@ public class Table:View,TechEmpire.Surface {
  using var reader=new StreamReader(file); var rules=JsonSerializer.Deserialize<Rules>(reader.ReadToEnd(),options);
  var store=new Saves(context.FilesDir.AbsolutePath,s=>JsonSerializer.Serialize(s,options),j=>JsonSerializer.Deserialize<State>(j,options));
  ui=new WorkshopUI(rules,store,()=>PerformHapticFeedback(FeedbackConstants.VirtualKey));
+ sound=new WorkshopSound(Context);
+ ui.Effect=sound.Play;
+ ui.AudioChanged=()=>sound.Apply(ui.game.s);
+ AudioFocus(active);
  }
  stage++;next=SystemClock.UptimeMillis()+400;
  }
@@ -92,7 +101,7 @@ public class Table:View,TechEmpire.Surface {
  public void Box(float x,float y,float w,float h,int color,float r){paint.Color=Col(color);canvas.DrawRoundRect(x,y,x+w,y+h,r,r,paint);}
  public void Text(string s,float x,float y,float size,int color){paint.Color=Col(color);paint.TextSize=size;canvas.DrawText(s,x,y-(paint.Ascent()+paint.Descent())/2,paint);}
  public void Icon(int id,float x,float y,float size){
- var sheet=id>64?festivals:id>48?district:id>32?traffic:id>16?campus:atlas;
+ var sheet=id>96?stations:id>80?hardware:id>64?festivals:id>48?district:id>32?traffic:id>16?campus:atlas;
  id=(id-1)%16+1;
  int w=sheet.Width/4,h=sheet.Height/4,a=(id-1)%4*w,b=(id-1)/4*h;
  src.Set(a,b,a+w,b+h);dst.Set(x-size/2,y-size/2,x+size/2,y+size/2);canvas.DrawBitmap(sheet,src,dst,paint);

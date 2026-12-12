@@ -14,7 +14,7 @@ public partial class WorkshopUI {
  }
  int recipe=game.Job(index);
  if(game.Deliver(index,Now)){
- helpItem=-1;Done();Info(people[index]+"   +"+game.Coins(recipe)+" ●   +"+game.Experience(recipe)+" XP");
+ helpItem=-1;Done(-1,"reward");Info(people[index]+"   +"+game.Coins(recipe)+" ●   +"+game.Experience(recipe)+" XP");
  }else{
  customer=index;helpItem=0;
  }
@@ -27,25 +27,26 @@ public partial class WorkshopUI {
  var req=game.Items(customer);var ids=game.Match(customer);
  for(int j=0;j<req.Length;j++){
  float b=340+90*j;B(52,b,596,79,ink);
- I(req[j],103,b+39,69);T(Name(req[j]),320,b+39,23);
+ ItemArt(req[j],103,b+39,69);T(Name(req[j]),320,b+39,23);
  T(ids[j]>=0?"OK":L("Hiányzik","Missing","Fehlt"),550,b+39,19,ids[j]>=0?mint:gold);
  }
  T(L("Koppints a tárgyra a receptért!","Tap an item for its recipe.","Tippe auf ein Teil für Details."),350,619,18,light);return;
  }
- int tier=(helpItem-1)%4+1,source=helpItem>8?14:13,first=helpItem-tier+1;
- T(Name(helpItem)+"   •   "+tier+"/4",317,290,27,mint);
- I(source,99,385,95);T(Name(source),297,374,21);
+ int tier=Catalog.Tier(helpItem),family=Catalog.Family(helpItem),source=Catalog.Source(helpItem),first=Catalog.ID(family,1),prev=Catalog.ID(family,Math.Max(1,tier-1));
+ int sourceArt=97+source;
+ T(Name(helpItem)+"   •   "+tier+"/10",317,290,27,mint);
+ I(sourceArt,99,385,95);T(Catalog.StationNames[S.language][source],297,374,21);
  T((1<<(tier-1))+" × "+Name(first),320,407,20,gold);
- I(helpItem,571,384,100);
+ ItemArt(helpItem,571,384,100);
  B(50,455,600,108,ink);
  if(tier==1){
- I(source,210,508,86);T("›",350,507,43,mint);I(helpItem,490,508,86);
+ I(sourceArt,210,508,86);T("›",350,507,43,mint);ItemArt(helpItem,490,508,86);
  }else{
- I(helpItem-1,132,509,84);T("+",225,509,32,mint);I(helpItem-1,319,509,84);
- T("=",424,509,33,mint);I(helpItem,540,509,90);
+ ItemArt(prev,132,509,84);T("+",225,509,32,mint);ItemArt(prev,319,509,84);
+ T("=",424,509,33,mint);ItemArt(helpItem,540,509,90);
  }
- T(tier==1?L("Koppints a ládára a táblán!","Tap the crate on the board.","Tippe auf die Kiste."):
- "2 × "+Name(helpItem-1)+"  =  "+Name(helpItem),350,599,22,white);
+ T(tier==1?L("Gyártás a Gépek menüben","Produce in Machines.","Im Gerätemenü herstellen."):
+ "2 × "+Name(prev)+"  =  "+Name(helpItem),350,599,22,white);
  }
 }
 }

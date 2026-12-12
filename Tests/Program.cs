@@ -15,7 +15,7 @@ Check(g.Deliver()&&s.gold==550&&s.xp==10&&s.open==57,"delivery and unlock");
 Check(g.Move(6,0)&&s.board[0]==14&&s.board[6]==13,"swap");
 Check(!g.Move(0,62),"locked");
 Check(g.Move(0,1)&&s.board[0]==0&&s.board[1]==14,"empty");
-Check(!Game.Pair(4,4)&&!Game.Pair(13,13)&&!Game.Pair(5,6),"merge boundaries");
+Check(Game.Pair(4,4)&&!Game.Pair(Catalog.ID(0,10),Catalog.ID(0,10))&&!Game.Pair(13,13)&&!Game.Pair(5,6),"merge boundaries");
 Check(g.Store(10)&&g.Take(0)>=0,"storage");
 int slot=Array.IndexOf(s.board,9);
 g.Sell(slot);g.Undo();Check(s.gold==550&&s.board[slot]==9,"undo sale");
@@ -35,7 +35,7 @@ for(int i=0;i<s.open;i++)if(s.board[i]==0)s.board[i]=1;
 Check(g.Produce(6,10001)<0&&s.energy==100,"full board no charge");
 g=new Game(r,100);
 for(int k=0;k<12;k++){
- Array.Clear(g.s.board);foreach(var v in g.Needs){Check(v>=1&&v<=12,"reachable tier");g.s.board[g.Empty()]=v;}
+ Array.Clear(g.s.board);foreach(var v in g.Needs){Check(Catalog.Item(v),"reachable tier");g.s.board[g.Empty()]=v;}
  Check(g.Deliver(),"order "+k);}
 Check(g.s.open==63,"unlock cap");
 long now=1796900000;
@@ -60,14 +60,14 @@ for(int client=0;client<8;client++){
  foreach(var id in g.Items(client))g.s.board[g.Empty()]=id;
  var before=(int[])g.s.active.Clone();
  Check(g.Deliver(client,now+86400*8)&&g.s.active.Distinct().Count()==8&&Enumerable.Range(0,8).Count(i=>before[i]!=g.s.active[i])==1,"unique orders");
- Check(g.Items(client).All(id=>id>=1&&id<=12),"reachable customer "+client+" job "+turn);
+ Check(g.Items(client).All(id=>Catalog.Item(id)),"reachable customer "+client+" job "+turn);
  }}
 var folder=Directory.CreateTempSubdirectory();
 try{
- var old=new Game(r,now);old.s.version=1;old.s.jobs=null;old.s.active=null;old.s.done=7;old.s.gold=844;
+ var old=new Game(r,now);old.s.version=1;Array.Clear(old.s.board,21,6);Array.Resize(ref old.s.stock,2);Array.Resize(ref old.s.ready,2);old.s.jobs=null;old.s.active=null;old.s.done=7;old.s.gold=844;
  File.WriteAllText(Path.Combine(folder.FullName,"workshop.json"),JsonSerializer.Serialize(old.s,o));
  var store=new Saves(folder.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
- Check(store.Load(g)&&g.s.version==4&&g.s.gold==844&&g.Job(0)==1,"v1 migration");
+ Check(store.Load(g)&&g.s.version==5&&g.s.gold==844&&g.Job(0)==1,"v1 migration");
  store.Save(g);var ui=new WorkshopUI(r,store,null);
  ui.Down(585,155);ui.Drag(100,155);ui.Up(100,155);
  Check(ui.game.s.done==7,"swipe does not deliver");
@@ -80,10 +80,10 @@ try{
 var cityDir=Directory.CreateTempSubdirectory();
 try{
  var store=new Saves(cityDir.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
- var previous=new Game(r,now);previous.s.version=2;previous.s.plots=null;previous.s.campus=3;previous.s.gold=480;
+ var previous=new Game(r,now);previous.s.version=2;Array.Clear(previous.s.board,21,6);Array.Resize(ref previous.s.stock,2);Array.Resize(ref previous.s.ready,2);previous.s.plots=null;previous.s.campus=3;previous.s.gold=480;
  File.WriteAllText(Path.Combine(cityDir.FullName,"workshop.json"),JsonSerializer.Serialize(previous.s,o));
  var ui=new WorkshopUI(r,store,null);
- Check(ui.game.s.version==4&&ui.game.s.plots.Length==8&&ui.game.s.campus==3&&ui.game.s.gold==480,"v2 migration");
+ Check(ui.game.s.version==5&&ui.game.s.plots.Length==8&&ui.game.s.campus==3&&ui.game.s.gold==480,"v2 migration");
  void Tap(float x,float y){ui.Down(x,y);ui.Up(x,y);}
  Tap(211,1200);ui.Down(345,521);ui.Drag(451,590);ui.Up(451,590);
  Check(ui.MapX<0&&ui.MapY<0&&ui.SelectedPlot==-1&&ui.game.s.gold==480,"pan without purchase");
@@ -114,12 +114,15 @@ try{
 var helpDir=Directory.CreateTempSubdirectory();
 try{
  var store=new Saves(helpDir.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
+ var seed=new Game(r,now);
+ seed.s.active[2]=17;seed.s.active[6]=18;store.Save(seed);
  var ui=new WorkshopUI(r,store,null);
  void Press(float a,float b){ui.Down(a,b);ui.Up(a,b);}
- Press(202,189);Check(ui.OnBoard&&ui.OpenHelp==0&&ui.game.s.done==0,"missing order inline");
+ Check(ui.ClientAt(0)==4,"ready customer first");
+ Press(536,189);Check(ui.OnBoard&&ui.OpenHelp==0&&ui.game.s.done==0,"missing order inline");
  Press(302,365);Check(ui.OpenHelp==6,"recipe from list");
  Press(620,289);Check(ui.OpenHelp==-1,"dismiss help");
- ui.game.Move(4,5);
+ ui.Down(446,290);ui.Up(540,290);Check(ui.ClientAt(0)==0,"newly ready first");
  Press(147,131);Check(ui.OnBoard&&ui.OpenHelp==6&&ui.game.s.done==0,"icon never delivers");
  Press(51,145);Check(ui.OpenHelp==0&&ui.game.s.done==0,"portrait never delivers");
  ui.Down(240,190);ui.Drag(120,190);ui.Up(240,190);
@@ -130,9 +133,9 @@ try{
 var eventDir=Directory.CreateTempSubdirectory();
 try{
  var store=new Saves(eventDir.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
- g=new Game(r,now);g.Tick(now);g.s.version=3;g.s.festivals=null;g.s.plots[2]=6;g.s.weekCount=4;
+ g=new Game(r,now);g.Tick(now);g.s.version=3;Array.Clear(g.s.board,21,6);Array.Resize(ref g.s.stock,2);Array.Resize(ref g.s.ready,2);g.s.festivals=null;g.s.plots[2]=6;g.s.weekCount=4;
  File.WriteAllText(Path.Combine(eventDir.FullName,"workshop.json"),JsonSerializer.Serialize(g.s,o));
- Check(store.Load(g)&&g.s.version==4&&g.s.plots[2]==6&&g.s.weekCount==4&&Game.ValidEvents(g.s.festivals),"v3 festival migration");
+ Check(store.Load(g)&&g.s.version==5&&g.s.plots[2]==6&&g.s.weekCount==4&&Game.ValidEvents(g.s.festivals),"v3 festival migration");
  var originalBoard=(int[])g.s.board.Clone();
  for(int m=0;m<4;m++){
  for(int k=0;k<4;k++){
@@ -190,6 +193,45 @@ try{
  Press(85,125);
  }}
 }finally{drawDir.Delete(true);}
+var catalog=new Game(r,now);
+Check(catalog.RecipeCount==216,"216 recipes");
+for(int station=0;station<Catalog.Stations;station++){
+ int output=0;
+ foreach(int family in Catalog.Outputs[station]){
+  catalog.s.output[station]=output++;
+  int pos=catalog.Make(station,now);
+  Check(pos>=0&&catalog.s.board[pos]==Catalog.ID(family,1),"generator family "+family);
+  for(int tier=1;tier<10;tier++){
+   int id=Catalog.ID(family,tier);int other=catalog.Empty();catalog.s.board[other]=id;
+   Check(catalog.Move(other,pos)&&catalog.s.board[pos]==Catalog.ID(family,tier+1)&&catalog.Found(catalog.s.board[pos]),"tier progression");
+  }
+  int top=catalog.s.board[pos];Check(!Game.Pair(top,top)&&Catalog.Source(top)==station,"cap and source");
+  Check(catalog.Sell(pos),"sell high tier");catalog.Undo();Check(catalog.s.board[pos]==top,"undo high tier");
+  Check(catalog.Store(pos),"store high tier");int take=catalog.Take(0);catalog.s.board[take]=0;
+ }
+}
+Check(catalog.s.discovered.All(bits=>bits==1023),"all 200 discovered");
+catalog.s.done=45;
+for(int recipe=16;recipe<216;recipe++){
+ catalog.s.active[0]=recipe;
+ var needs=catalog.Items(0);
+ int expected=Catalog.ID((recipe-16)%20,1+(recipe-16)/20);
+ Check(needs[0]==expected,"customer requests catalog tier");
+ for(int n=0;n<needs.Length;n++)catalog.s.board[catalog.Empty()]=needs[n];
+ int before=catalog.s.gold;
+ Check(catalog.Deliver(0,now)&&catalog.s.gold==before+catalog.Coins(recipe),"deliver catalog order");
+}
+var legacy=new Game(r,now);legacy.s.version=4;Array.Clear(legacy.s.board,21,6);legacy.s.board[3]=11;legacy.s.bag[0]=4;
+legacy.s.stock=new[]{2,0};legacy.s.ready=new[]{0L,now+45};legacy.s.seen=4095;
+var upgradeDir=Directory.CreateTempSubdirectory();
+try{
+ var saves=new Saves(upgradeDir.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
+ File.WriteAllText(Path.Combine(upgradeDir.FullName,"workshop.json"),JsonSerializer.Serialize(legacy.s,o));
+ Check(saves.Load(catalog)&&catalog.s.stock.Length==8&&catalog.s.stock[0]==2&&catalog.s.ready[1]==now+45&&catalog.s.board[3]==11&&catalog.s.bag[0]==4&&catalog.Found(12),"v4 inventory and timer migration");
+ var ui=new WorkshopUI(r,saves,null);ui.Down(100,45);ui.Up(100,45);
+ ui.Down(552,279);ui.Up(552,279);ui.Down(170,662);ui.Drag(460,662);ui.Up(460,662);
+ Check(!ui.game.s.musicOn&&ui.game.s.effectsVolume>70&&saves.Load(catalog)&&!catalog.s.musicOn&&catalog.s.effectsVolume==ui.game.s.effectsVolume,"persistent independent audio controls");
+}finally{upgradeDir.Delete(true);}
 Console.WriteLine(count+" checks passed");
 
 class DrawingProbe:Surface {
@@ -199,5 +241,5 @@ class DrawingProbe:Surface {
  public void Text(string t,float x,float y,float size,int c){}
  public void BeginMap(){}
  public void EndMap(){}
- public void Icon(int id,float x,float y,float size){if(id<1||id>80)throw new Exception("Invalid icon");icons.Add(id);}
+ public void Icon(int id,float x,float y,float size){if(id<1||id>112)throw new Exception("Invalid icon");icons.Add(id);}
 }

@@ -17,22 +17,23 @@ public partial class WorkshopUI {
  int selected=-1,down=-1,flash=-1,page;float x,y,startX,startY,until,clock,toastEnd;
  bool dragging,failed,orderMoved;string toast="";
  string L(string hu,string en,string de)=>S.language==0?hu:S.language==1?en:de;
- string Name(int id)=>L("Patchkábel|Gyors kábel|Kábeldob|Optikai köteg|Mini router|Wi-Fi router|Duó router|Nova router|Retro PC|Irodai PC|Gamer PC|Szervertorony|Hálózati láda|PC-láda","Patch cable|Fast cable|Cable reel|Fiber bundle|Mini router|Wi-Fi router|Duo router|Nova router|Retro PC|Office PC|Gaming PC|Server tower|Network kit|PC kit","Patchkabel|Datenkabel|Kabelrolle|Glasfaser|Mini-Router|WLAN-Router|Duo-Router|Nova-Router|Retro-PC|Büro-PC|Gaming-PC|Server|Netzwerkkiste|PC-Kiste").Split('|')[id-1];
+ string Name(int id)=>id>14?Catalog.Label(id,S.language):L("Patchkábel|Gyors kábel|Kábeldob|Optikai köteg|Mini router|Wi-Fi router|Duó router|Nova router|Retro PC|Irodai PC|Gamer PC|Szervertorony|Hálózati láda|PC-láda","Patch cable|Fast cable|Cable reel|Fiber bundle|Mini router|Wi-Fi router|Duo router|Nova router|Retro PC|Office PC|Gaming PC|Server tower|Network kit|PC kit","Patchkabel|Datenkabel|Kabelrolle|Glasfaser|Mini-Router|WLAN-Router|Duo-Router|Nova-Router|Retro-PC|Büro-PC|Gaming-PC|Server|Netzwerkkiste|PC-Kiste").Split('|')[id-1];
  public WorkshopUI(Rules rules,Saves storage,Action vibrate){
- game=new Game(rules,Now);saves=storage;buzz=vibrate;saves.Load(game);game.Tick(Now);Save();
+ game=new Game(rules,Now);saves=storage;buzz=vibrate;saves.Load(game);game.Tick(Now);SortOrders();Save();
  }
  public void Save(){try{saves.Save(game);failed=false;}catch(Exception){failed=true;}}
- public void Update(float t){clock=t;if(!scrolling)offset+=(target-offset)*.28f;int week=S.week;if(game.Tick(Now))Save();if(S.week!=week&&page>=9){page=9;Cancel();}}
+ public void Update(float t){clock=t;if(!scrolling)offset+=(target-offset)*.28f;int week=S.week;if(game.Tick(Now))Save();if(S.week!=week&&(page==9||page==10)){page=9;Cancel();}}
  void Info(string msg){toast=msg;toastEnd=clock+2.2f;}
- void Done(int i=-1){selected=i;flash=i;until=clock+.38f;Save();if(S.vibration)buzz?.Invoke();}
+ void Done(int i=-1,string clip="tap"){SortOrders();Sound(clip);selected=i;flash=i;until=clock+.38f;Save();if(S.vibration)buzz?.Invoke();}
  float Cell=>Math.Min(658f/R.columns,846f/R.rows);
  float Left=>(700-R.columns*Cell)/2;
  int Hit(float a,float b)=>a<Left||a>=700-Left||b<246||b>=246+Cell*R.rows?-1:(int)((b-246)/Cell)*R.columns+(int)((a-Left)/Cell);
- public void Down(float a,float b){StartMap(a,b);festivalStart=page==10?FestivalHit(a,b):-1;orderMoved=false;scrolling=page==0&&b>=88&&b<=233;origin=offset;x=startX=a;y=startY=b;dragging=false;down=page==0&&helpItem<0?Hit(a,b):-1;if(down>=S.open||down>=0&&S.board[down]==0)down=-1;}
- public void Drag(float a,float b){x=a;y=b;if(mapDrag){PanMap(a,b);return;}if(scrolling&&Math.Abs(a-startX)+Math.Abs(b-startY)>16)orderMoved=true;if(scrolling)offset=Math.Max(0,Math.Min(6*334,origin+startX-a));if(down>=0&&Math.Abs(a-startX)+Math.Abs(b-startY)>14)dragging=true;}
- public void Cancel(){festivalStart=-1;mapDrag=false;scrolling=false;dragging=false;down=-1;}
+ public void Down(float a,float b){volumeDrag=page==3&&a>=144&&a<=555?(b>=349&&b<=442?0:b>=618&&b<=711?1:-1):-1;StartMap(a,b);festivalStart=page==10?FestivalHit(a,b):-1;orderMoved=false;scrolling=page==0&&b>=88&&b<=233;origin=offset;x=startX=a;y=startY=b;dragging=false;down=page==0&&helpItem<0?Hit(a,b):-1;if(down>=S.open||down>=0&&S.board[down]==0)down=-1;}
+ public void Drag(float a,float b){x=a;y=b;if(volumeDrag>=0){VolumeAt(a);return;}if(mapDrag){PanMap(a,b);return;}if(scrolling&&Math.Abs(a-startX)+Math.Abs(b-startY)>16)orderMoved=true;if(scrolling)offset=Math.Max(0,Math.Min(6*334,origin+startX-a));if(down>=0&&Math.Abs(a-startX)+Math.Abs(b-startY)>14)dragging=true;}
+ public void Cancel(){volumeDrag=-1;festivalStart=-1;mapDrag=false;scrolling=false;dragging=false;down=-1;}
  public void Up(float a,float b){
  Drag(a,b);
+ if(volumeDrag>=0){if(volumeDrag==1)Sound("tap");Cancel();Save();return;}
  if(page==10&&startY>=93&&startY<1174){FestivalUp(a,b);Cancel();return;}
  if(mapDrag&&mapMoved){Cancel();return;}
  if(scrolling){
@@ -41,11 +42,11 @@ public partial class WorkshopUI {
  Cancel();
  if(!orderMoved&&a>=16&&a<684){
  float local=a-16+offset;int chosen=(int)(local/334);
- if(chosen>=0&&chosen<8&&local-334*chosen<326)OrderTap(chosen,local-334*chosen,b);
+ if(chosen>=0&&chosen<8&&local-334*chosen<326)OrderTap(ClientAt(chosen),local-334*chosen,b);
  }else helpItem=-1;
  return;}
  int from=down;bool moved=dragging;Cancel();
- if(moved){int j=Hit(a,b);if(game.Move(from,j))Done(j);return;}
+ if(moved){int j=Hit(a,b);bool merged=j>=0&&Game.Pair(S.board[from],S.board[j]);if(game.Move(from,j))Done(j,merged?"merge":"tap");return;}
  if(Math.Abs(a-startX)+Math.Abs(b-startY)>30)return;
  if(page==0&&helpItem>=0&&b<1174){
  if(helpItem==0&&b>=340&&b<610&&a>=55&&a<=645){
@@ -54,22 +55,28 @@ public partial class WorkshopUI {
  helpItem=-1;return;}
  if(b>=1174&&b<=1230&&a>=20&&a<680){
  helpItem=-1;page=new[]{0,8,1,2,5}[(int)((a-20)/132)];selected=-1;return;}
- if(b>10&&b<82&&a>=10&&a<265){page=3;return;}
+ if(b>10&&b<82&&a>=10&&a<265){if(page!=3)settingsReturn=page;page=3;return;}
+ if(page==11){StationTap(a,b);return;}
  if(page>=4){CampaignTap(a,b);return;}
  if(page==1){int k=Grid(a,b);if(k>=0&&k<S.bag.Length&&S.bag[k]!=0){
  int dest=game.Take(k);if(dest>=0){page=0;Done(dest);}else Info(Full());}return;}
- if(page==2){int k=Grid(a,b);if(k>=0&&k<12&&(S.seen&(1<<k))!=0)Info(Name(k+1));return;}
- if(page==3){if(a>=90&&a<=610){if(b>=350&&b<=435)S.language=(S.language+1)%3;else if(b>=475&&b<=560)S.vibration=!S.vibration;Save();}return;}
+ if(page==2){
+  if(b>=281&&b<=357){if(a<=120)albumFamily=(albumFamily+19)%20;else if(a>=580)albumFamily=(albumFamily+1)%20;}
+  else if(b>=420&&b<764&&a>=24&&a<676){int tier=(int)((b-420)/172)*5+(int)((a-24)/131)+1;int id=Catalog.ID(albumFamily,tier);if(game.Found(id))Info(Name(id));}
+  return;
+ }
+ if(page==3){SettingsTap(a,b);return;}
  if(b>=1104&&b<=1164){
+ if(a<160){page=11;return;}
  if(game.undo>=0&&a>=420){game.Undo();Done();return;}
- if(selected>=0&&S.board[selected]<=12){
- if(a>=516){if(game.Sell(selected))Done();}
- else if(a>=350){if(game.Store(selected))Done();else Info(L("A raktár megtelt.","Storage full.","Lager voll."));}}
+ if(selected>=0&&Catalog.Item(S.board[selected])){
+ if(a>=553){if(game.Sell(selected))Done();}
+ else if(a>=426){if(game.Store(selected))Done();else Info(L("A raktár megtelt.","Storage full.","Lager voll."));}}
  return;}
  int i=Hit(a,b);if(i<0)return;
  if(i>=S.open){Info(L("Megrendeléssel nyitható.","Deliver to unlock.","Auftrag schaltet frei."));return;}
  int v=S.board[i];selected=v==0?-1:i;
- if(v>=13){int j=game.Produce(i,Now);if(j>=0)Done(j);else Info(game.Empty()<0?Full():S.energy<R.cost?L("Elfogyott az energia.","Out of energy.","Energie leer."):L("Újratöltés…","Recharging…","Lädt…"));}
+ if(v>=13&&v<=20){station=v-13;int j=game.Produce(i,Now);if(j>=0)Done(j,"produce");else Info(game.Empty()<0?Full():S.energy<R.cost?L("Elfogyott az energia.","Out of energy.","Energie leer."):L("Újratöltés…","Recharging…","Lädt…"));}
  }
  string Full()=>L("Megtelt a tábla. Vonj össze két tárgyat!","Board full. Merge a pair!","Feld voll. Verbinde zwei Teile!");
  int Grid(float a,float b)=>a<30||a>=670||b<310||b>=790?-1:(int)((b-310)/160)*4+(int)((a-30)/160);
@@ -80,20 +87,20 @@ public partial class WorkshopUI {
  void Button(string t,float a,float b,float w,float h,int c,int fg=ink){B(a,b+5,w,h,0x0b1934);B(a,b,w,h,c);T(t,a+w/2,b+h/2,22,fg);}
  public void Draw(Surface surface){
  p=surface;B(0,0,700,1240,ink,0);
- I(15,48,45+3*(float)Math.Sin(clock*3),76);T("MergeIT",166,31,34,mint);T(L("Beállítások","Settings","Optionen"),166,63,18,light);
+ B(10,12,249,66,blue);I(15,47,45,63);T("MergeIT",153,31,24,mint);T(L("Beállítások","Settings","Optionen")+"  ›",155,58,22,white);
  B(274,16,148,60,blue);T(S.energy+" / "+R.capacity,348,37,23,gold);
  long left=Math.Max(0,S.tick+game.EnergyInterval-Now);
  T(S.energy==R.capacity?L("ENERGIA","ENERGY","ENERGIE"):"+"+1+"   "+left/60+":"+(left%60).ToString("00"),348,62,15,light);
  B(432,16,125,60,blue);B(567,16,110,60,blue);T("● "+S.gold,494,46,24,gold);T("◆ "+S.gems,622,46,24,0xe2aaff);
- if(page>=9)DrawFestival();else if(page==0)Board();else if(page>=4)CampaignDraw();else Panel();
+ if(page==11)StationView();else if(page>=9)DrawFestival();else if(page==0)Board();else if(page>=4)CampaignDraw();else Panel();
  string[] tabs={L("Műhely","Workshop","Werkstatt"),L("Központ","Campus","Campus"),L("Raktár","Storage","Lager"),L("Album","Album","Album"),L("Jutalom","Rewards","Prämien")};
  int[] pages={0,4,1,2,5};
- for(int i=0;i<5;i++){bool active=pages[i]==page||i==1&&page>=7;B(20+i*132,1174,126,55,active?mint:blue);T(tabs[i],83+i*132,1201,20,active?ink:light);}
+ for(int i=0;i<5;i++){bool active=pages[i]==page||i==1&&page>=7&&page<=10||i==0&&page==11;B(20+i*132,1174,126,55,active?mint:blue);T(tabs[i],83+i*132,1201,20,active?ink:light);}
  if(game.CanBuild||Enumerable.Range(2,3).Any(k=>!game.Claimed(k)&&game.Progress(k)>=Game.Goals[k]))B(260,1170,15,15,gold,8);
  if(!game.Claimed(0))B(657,1170,15,15,gold,8);
- if(clock<toastEnd||failed){float ty=page==4?825:page==8?770:page>=9?870:1010;B(30,ty,640,68,ink);T(failed?L("Mentési hiba","Save failed","Speicherfehler"):toast,350,ty+34,24,gold);}
+ if(clock<toastEnd||failed){float ty=page==4?825:page==8?770:page==11?104:page>=9?870:1010;B(30,ty,640,68,ink);T(failed?L("Mentési hiba","Save failed","Speicherfehler"):toast,350,ty+34,24,gold);}
  if(page==0&&helpItem>=0)DrawHelp();
- if(dragging&&down>=0)I(S.board[down],x,y-30,122);
+ if(dragging&&down>=0)ItemArt(S.board[down],x,y-30,122);
  }
  void Board(){
  Orders();
@@ -107,26 +114,27 @@ public partial class WorkshopUI {
  if(i>=S.open){T("+"+(i-S.open+1),a+c/2,b+c/2,22,light);continue;}
  if(v==0||dragging&&down==i)continue;
  float z=c*.86f;if(i==flash&&clock<until)z+=18*(float)Math.Sin((until-clock)*8);
- I(v,a+c/2,b+c/2,z);
- if(v>=13){int g=v-13;B(a+7,b+c-31,c-14,26,ink,10);T(S.stock[g]>0?"× "+S.stock[g]:Math.Max(0,S.ready[g]-Now)+" s",a+c/2,b+c-18,18,mint);}
- else{B(a+5,b+c-29,25,24,ink,10);T(""+((v-1)%4+1),a+17,b+c-17,16,white);}
+ ItemArt(v,a+c/2,b+c/2,z);
+ if(v>=13&&v<=20){int g=v-13;B(a+7,b+c-31,c-14,26,ink,10);T(S.stock[g]>0?"× "+S.stock[g]:Math.Max(0,S.ready[g]-Now)+" s",a+c/2,b+c-18,18,mint);}
+ else{B(a+5,b+c-29,25,24,ink,10);T(""+Catalog.Tier(v),a+17,b+c-17,16,white);}
  }
- if(game.undo>=0){T("+"+game.price,160,1134,24,gold);Button(L("Visszavonás","Undo","Rückgängig"),420,1106,255,54,gold);}
- else if(selected>=0&&S.board[selected]>0){int v=S.board[selected];T(Name(v),174,1134,24);
- if(v<=12){Button(L("Elrak","Store","Lagern"),350,1106,157,54,mint);Button(L("Elad","Sell","Verkauf"),516,1106,159,54,gold);}
- else T(L("Érintés = "+R.cost+" energia","Tap = "+R.cost+" energy","Tippen = "+R.cost+" Energie"),498,1134,22,mint);}
- else T(game.Empty()<0?Full():L("Húzd egymásra az azonos tárgyakat!","Drag matching items together!","Ziehe gleiche Teile aufeinander!"),350,1134,23,light);
+ Button(L("Gépek","Machines","Geräte"),16,1106,141,54,mint);
+ if(game.undo>=0)Button(L("Visszavonás","Undo","Rückgängig"),420,1106,255,54,gold);
+ else if(selected>=0&&Catalog.Item(S.board[selected])){
+  T(Name(S.board[selected]),297,1134,18);
+  Button(L("Elrak","Store","Lagern"),426,1106,118,54,mint);
+  Button(L("Elad","Sell","Verkauf"),553,1106,125,54,gold);
+ }else T(game.Empty()<0?Full():L("Húzd össze az egyező tárgyakat!","Drag matching items together!","Gleiche Teile verbinden!"),416,1134,20,light);
  }
  void Panel(){
+ if(page==3){Settings();return;}
  T(page==1?L("Raktár","Storage","Lager"):page==2?L("Gyűjtemény","Collection","Sammlung"):L("Beállítások","Settings","Optionen"),350,165,42,mint);
  T(S.xp+" XP    /    "+S.done+" "+L("rendelés","orders","Aufträge"),350,236,26,light);
- if(page==3){Button(new[]{"Magyar","English","Deutsch"}[S.language],90,350,520,85,mint);
- Button(L("Rezgés","Vibration","Vibration")+"   "+(S.vibration?L("Be","On","An"):L("Ki","Off","Aus")),90,475,520,85,gold);I(15,350,780,260);T("MergeIT    •    0.4.0",350,963,24,light);return;}
- for(int i=0;i<(page==1?S.bag.Length:12);i++){
+ if(page==2){Album();return;}
+ for(int i=0;i<S.bag.Length;i++){
  float a=30+i%4*160,b=310+i/4*160;B(a+5,b+5,150,150,blue);
- int v=page==1?S.bag[i]:(S.seen&(1<<i))!=0?i+1:0;
- if(v>0)I(v,a+80,b+80,126);else if(page==2)T("?",a+80,b+80,48,light);}
- T(page==1?L("Érintsd meg a tárgyat a kivételhez.","Tap an item to retrieve it.","Antippen, um ein Teil zu holen."):L("Érintsd meg a felfedezett eszközöket.","Tap a discovered item.","Entdecktes Gerät antippen."),350,855,23,light);
+ if(S.bag[i]>0)ItemArt(S.bag[i],a+80,b+80,126);}
+ T(L("Érintsd meg a tárgyat a kivételhez.","Tap an item to retrieve it.","Antippen, um ein Teil zu holen."),350,855,23,light);
  }
 }
 }

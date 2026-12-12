@@ -1,24 +1,36 @@
 using UnityEngine;
 using TechEmpire;
 public sealed class EmpirePlayer:MonoBehaviour,Surface {
- WorkshopUI ui;Texture2D atlas,campus,traffic,district,festivals;bool multi;int stage;GUIStyle style;float scale,ox,oy;
+ WorkshopUI ui;Texture2D atlas,campus,traffic,district,festivals,hardware,stations; AudioSource music,fx; AudioClip[] cues;bool multi;int stage;GUIStyle style;float scale,ox,oy;
  [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
  static void Launch(){new GameObject("MergeIT").AddComponent<EmpirePlayer>();}
  System.Collections.IEnumerator Start(){
  Application.targetFrameRate=60;Screen.orientation=ScreenOrientation.Portrait;
  atlas=Resources.Load<Texture2D>("Workshop");
  stage=1;yield return new WaitForSecondsRealtime(.4f);
- campus=Resources.Load<Texture2D>("Campus");traffic=Resources.Load<Texture2D>("Traffic");district=Resources.Load<Texture2D>("District");festivals=Resources.Load<Texture2D>("Festivals");stage=2;yield return new WaitForSecondsRealtime(.4f);
+ campus=Resources.Load<Texture2D>("Campus");traffic=Resources.Load<Texture2D>("Traffic");district=Resources.Load<Texture2D>("District");festivals=Resources.Load<Texture2D>("Festivals");hardware=Resources.Load<Texture2D>("Hardware");stations=Resources.Load<Texture2D>("Stations");stage=2;yield return new WaitForSecondsRealtime(.4f);
  var cfg=Resources.Load<EmpireConfig>("EmpireConfig");
  var rules=cfg==null?JsonUtility.FromJson<Rules>(Resources.Load<TextAsset>("Balance").text):cfg.rules;
- ui=new WorkshopUI(rules,new Saves(Application.persistentDataPath,s=>JsonUtility.ToJson(s),j=>JsonUtility.FromJson<State>(j)),Vibrate);stage=3;yield return new WaitForSecondsRealtime(.4f);stage=4;
+ ui=new WorkshopUI(rules,new Saves(Application.persistentDataPath,s=>JsonUtility.ToJson(s),j=>JsonUtility.FromJson<State>(j)),Vibrate);
+ music=gameObject.AddComponent<AudioSource>();fx=gameObject.AddComponent<AudioSource>();music.loop=true;
+ music.clip=Resources.Load<AudioClip>("Audio/workshop");
+ string[] names={"tap","produce","merge","reward"};
+ cues=System.Array.ConvertAll(names,name=>Resources.Load<AudioClip>("Audio/"+name));
+ ui.Effect=(name,volume)=>{int i=System.Array.IndexOf(names,name);if(i>=0&&cues[i])fx.PlayOneShot(cues[i],volume);};
+ ui.AudioChanged=ApplyMusic;ApplyMusic();stage=3;yield return new WaitForSecondsRealtime(.4f);stage=4;
  }
  static void Vibrate(){
  #if UNITY_ANDROID && !UNITY_EDITOR
  Handheld.Vibrate();
  #endif
  }
- void OnApplicationPause(bool paused){if(paused)ui?.Save();}
+ void ApplyMusic(){
+ if(!music||ui==null)return;
+ var s=ui.game.s;music.volume=s.musicVolume/100f;
+ if(s.musicOn&&music.volume>0){if(!music.isPlaying){music.UnPause();if(!music.isPlaying)music.Play();}}
+ else music.Pause();
+ }
+ void OnApplicationPause(bool paused){if(paused){ui?.Save();if(music)music.Pause();if(fx)fx.Stop();}else ApplyMusic();}
  void OnApplicationQuit(){ui?.Save();}
  void Update(){
  Rect rect=Screen.safeArea;scale=Mathf.Min(rect.width/700,rect.height/1240);
@@ -59,5 +71,5 @@ public sealed class EmpirePlayer:MonoBehaviour,Surface {
  style.fontSize=Mathf.RoundToInt(size);style.normal.textColor=C(color);
  GUI.Label(new Rect(x-350,y-size,700,size*2),s,style);
  }
- public void Icon(int id,float x,float y,float size)=>GUI.DrawTextureWithTexCoords(new Rect(x-size/2,y-size/2,size,size),id>64?festivals:id>48?district:id>32?traffic:id>16?campus:atlas,new Rect((id-1)%4*.25f,.75f-(id-1)%16/4*.25f,.25f,.25f));
+ public void Icon(int id,float x,float y,float size)=>GUI.DrawTextureWithTexCoords(new Rect(x-size/2,y-size/2,size,size),id>96?stations:id>80?hardware:id>64?festivals:id>48?district:id>32?traffic:id>16?campus:atlas,new Rect((id-1)%4*.25f,.75f-(id-1)%16/4*.25f,.25f,.25f));
 }
