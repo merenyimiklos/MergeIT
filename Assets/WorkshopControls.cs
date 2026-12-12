@@ -28,15 +28,28 @@ public partial class WorkshopUI {
  }
  void StationView(){
   T(L("Generátorok","Generators","Generatoren"),350,138,35,mint);
-  for(int i=0;i<8;i++){
-   float x=20+(i%2)*333,y=185+(i/2)*83;
+  for(int k=0;k<=S.campus;k++){
+   int i=game.StationAt(k);
+   float x=20+(k%2)*333,y=185+(k/2)*83;
    B(x,y,324,74,i==station?mint:blue);
    I(97+i,x+41,y+37,69);T(Catalog.StationNames[S.language][i],x+192,y+36,21,i==station?ink:white);
+  }
+  if(S.campus<7){
+   int next=S.campus+1;
+   float x=20+(next%2)*333,y=185+(next/2)*83;
+   B(x,y,324,74,0x243b59);
+   T(L("Következő fejezet","Next chapter","Nächstes Kapitel"),x+162,y+20,17,light);
+   T(Headings()[next],x+162,y+49,20,gold);
+  }
+  if(S.campus<=2){
+   T(L("Új gépek a történetben","New machines in Story","Neue Geräte in der Story"),350,426,25,mint);
+   T(L("Központ  ›  Történet  ›  Építés","Campus  ›  Story  ›  Build","Campus  ›  Story  ›  Bauen"),350,470,21,light);
   }
   int level=S.stationLevels[station];
   T(Catalog.StationNames[S.language][station]+"   "+level+"/5",350,565,32,gold);
   var families=Catalog.Outputs[station];
   for(int i=0;i<families.Length;i++){
+   if(!game.Available(families[i]))continue;
    float x=26+(i%2)*325,y=619+(i/2)*97;
    B(x,y,315,84,S.output[station]==i?0x176c69:blue);
    ItemArt(Catalog.ID(families[i],1),x+42,y+42,66);
@@ -45,15 +58,15 @@ public partial class WorkshopUI {
   string stock=S.stock[station]>0?S.stock[station]+"/"+game.Capacity(station):Math.Max(0,S.ready[station]-Now)+" s";
   Button(L("Gyártás","Produce","Erzeugen")+"   −"+R.cost+"  ⚡    "+stock,30,843,640,85,mint);
   if(level<5)Button(L("Fejlesztés","Upgrade","Ausbau")+"    "+level*80+" ●",30,947,640,73,gold);
-  if(station>=2&&Array.IndexOf(S.board,13+station)<0)
+  if(station>=1&&Array.IndexOf(S.board,13+station)<0)
    Button(L("Táblára helyezés","Place on board","Aufstellen"),30,1048,305,78,blue,white);
   Button(L("Vissza a táblára","Back to board","Zum Spielfeld"),347,1048,322,78,blue,white);
  }
  void StationTap(float a,float b){
-  if(b>=185&&b<517){station=Math.Min(7,(int)((b-185)/83)*2+(a>=350?1:0));return;}
+  if(b>=185&&b<517){int k=(int)((b-185)/83)*2+(a>=350?1:0);if(k<=S.campus)station=game.StationAt(k);else if(k==S.campus+1)page=4;return;}
   if(b>=619&&b<813){
    int k=(int)((b-619)/97)*2+(a>=350?1:0);
-   if(k<Catalog.Outputs[station].Length){S.output[station]=k;Save();}return;
+   if(k<Catalog.Outputs[station].Length&&game.Available(Catalog.Outputs[station][k])){S.output[station]=k;Save();}return;
   }
   if(b>=843&&b<=928){
    int slot=game.Make(station,Now);
@@ -63,7 +76,7 @@ public partial class WorkshopUI {
    if(game.ImproveStation(station)){Done(-1,"reward");}
    else Info(L("Nincs elég érme.","Not enough coins.","Nicht genug Münzen."));
   }else if(b>=1048&&b<=1126){
-   if(a<335&&station>=2&&Array.IndexOf(S.board,13+station)<0){if(game.PlaceStation(station))Done();else Info(Full());}
+   if(a<335&&station>=1&&Array.IndexOf(S.board,13+station)<0){if(game.PlaceStation(station))Done();else Info(Full());}
    else if(a>=347){page=0;selected=-1;}
   }
  }
@@ -117,8 +130,11 @@ public partial class WorkshopUI {
    if(game.Found(id))ItemArt(id,x+61,y+63,100);else T("?",x+61,y+64,38,light);
    T((i+1)+"/10",x+61,y+132,19,light);
   }
-  int total=S.discovered.Sum(mask=>Enumerable.Range(0,10).Count(bit=>(mask&(1<<bit))!=0));
-  T(total+" / 200",350,850,30,gold);
+  var visible=Enumerable.Range(0,Catalog.Families).Where(game.Available).ToArray();
+  int total=visible.Select(f=>S.discovered[f]).Sum(mask=>Enumerable.Range(0,10).Count(bit=>(mask&(1<<bit))!=0));
+  T(total+" / "+visible.Length*10,350,850,30,gold);
+  T(L("Elérhető gyűjtemények","Available collections","Verfügbare Sammlungen")+"   "+visible.Length+" / 20",350,912,23,light);
+  if(S.campus<7)Button(L("Történet","Story","Story")+"   ›   "+Headings()[S.campus+1],36,990,628,82,mint);
  }
 }
 }

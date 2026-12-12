@@ -1,6 +1,6 @@
 # MergeIT · Tech Empire
 
-Magyar nyelvű, offline merge játék. A 0.5.0 változatban a garázsból nyolc fejezet alatt épül fel az Auróra informatikai központ. A Unity projekt és a külön .NET Android alkalmazás ugyanazt a C# játékszabályt, felületet, grafikát és induló adatokat használja.
+Magyar nyelvű, offline merge játék. A 0.6.0 változatban a garázsból nyolc fejezet alatt épül fel az Auróra informatikai központ. A Unity projekt és a külön .NET Android alkalmazás ugyanazt a C# játékszabályt, felületet, grafikát és induló adatokat használja.
 
 ## Első rendelés
 
@@ -10,24 +10,26 @@ Koppintással kijelölhetsz egy tárgyat. A türkiz mezők az összevonható pá
 
 ## Gépek, tárgyak és hang
 
-| Generátorok | Beállítások |
+| Generátorok a 8. fejezetben | Beállítások |
 |---|---|
 | ![Gépek](Generators.png) | ![Hang](Settings.png) |
 
 A **Műhely → Gépek** menüben válassz generátort és tárgycsaládot, majd koppints a Gyártás gombra vagy a táblán lévő gépre. Egy gyártás egy energiát használ. A nyolc állomás külön kapacitással és töltési idővel működik. A fejlesztés az ötödik gépszintig növeli a kapacitást és rövidíti a töltést. A hármas gépszinttől minden negyedik gyártás magasabb szintű darabot ad.
 
-| Generátor | Választható családok |
-|---|---|
-| Hálózati doboz | Kábel, router, switch, tűzfal |
-| IT-raktár | PC, monitor, laptop, telefon |
-| PC-alkatrészek | Processzor, memória, alaplap |
-| Szerverterem | Szerver, merevlemez, SSD |
-| Szerszámosláda | Szerszám, alkatrész |
-| Fejlesztői gép | Adatbázis |
-| Robotikai labor | Robot |
-| AI-labor | Videókártya, AI-modul |
+A **Központ → Történet** építkezései nyitják meg a gépeket. Az Albumban csak a feloldott családok láthatók. A vevők minden kért tárgyát elő tudod állítani a már megnyitott gépekkel. A korábbi mentésből megmaradnak a tárgyak és a gépfejlesztések. A még zárolt gépek a saját fejezetükben térnek vissza. Ha nincs szabad mező, a Gépek menüből gyárthatsz, és később helyezheted el a gépet.
 
-Mindegyik tárgycsalád tíz szintig fejleszthető. A magasabb szintek közös családikont használnak, a fokozatot szám jelzi. Az Albumban a nyilakkal lapozhatsz a családok között. A 16 korábbi rendelési recept mellé 200 új került. Az új receptek kezdetben legfeljebb kettes főtárgyat kérnek. Öt teljesítésenként további szint nyílik meg, negyven teljesítés után a tízes szint is elérhető.
+| Fejezet | Új gép | Új gyűjtemények |
+|---|---|---|
+| Garázsműhely | Hálózati doboz | Kábel, router |
+| Számítógép-szerviz | IT-raktár | PC |
+| Műhely és szaküzlet | Szerszámosláda | Szerszám, alkatrész és az IT-raktárban monitor, laptop, telefon |
+| Hálózati iroda | PC-alkatrészek | Processzor, memória, alaplap és a hálózati dobozban switch, tűzfal |
+| Szervercsarnok | Szerverterem | Szerver, merevlemez, SSD |
+| Adatközpont | Fejlesztői gép | Adatbázis |
+| Robotikai labor | Robotikai labor | Robot |
+| Auróra IT-központ | AI-labor | Videókártya, AI-modul |
+
+Mindegyik tárgycsalád tíz szintig fejleszthető. A magasabb szintek közös családikont használnak, a fokozatot szám jelzi. Az Albumban a nyilakkal lapozhatsz a családok között. A 216 korábbi rendelési recept mellé 8 garázsrendelés és 18 bevezető megbízás került. Az új receptek kezdetben legfeljebb kettes főtárgyat kérnek. Öt teljesítésenként további szint nyílik meg, negyven teljesítés után a tízes szint is elérhető.
 
 A felső **Beállítások** gomb nyitja a nyelv, rezgés, háttérzene és effektek vezérlését. A két hangcsatorna külön kapcsolható, a csúszkák és a +/− gombok mentik a hangerőt. A helyi hangfájlokat a Tools/compose_audio.py állítja elő. A zene nyolcütemes, 104 BPM-es saját szerzemény. A beállítások kezdőértéke zenénél 35%, effekteknél 65%.
 
@@ -73,7 +75,7 @@ A LAN Party, Retro PC, AI Expo és Fiber Fest ugyanazokat a pontszabályokat has
 
 | Műhely | Központ | Események |
 |---|---|---|
-| ![Rendelések](Gameplay.png) | ![Város](City.png) | ![Események](CityEvent.png) |
+| ![Rendelések az összes géppel](Gameplay.png) | ![Város](City.png) | ![Események](CityEvent.png) |
 
 ## Fejlesztés
 
@@ -107,6 +109,6 @@ Android 8 vagy újabb, ARM64 vagy x86_64. Fejlesztői aláírású tesztcsomag.
 
 ## Tesztállapot és határok
 
-1272 sikeres automatikus ellenőrzés, köztük mind a 16 forduló megoldása és a rajzolási kód futtatása. Pixel 5 API 31 x86_64 emulátoron a 0.4.0 mentésének átvétele, a kész rendelések sorrendje, az átadás, az AI-labor gyártása és a két hangerő, illetve a némítás megőrzése újraindításkor is ellenőrizve. A játék helyi fájlokból indul és offline használható. Az indítóképernyő a grafika, majd a konfiguráció és a mentés betöltését mutatja, lépésenként 400 ms szünettel.
+2163 sikeres automatikus ellenőrzés, köztük mind a 16 forduló megoldása és a rajzolási kód futtatása. Pixel 5 API 31 x86_64 emulátoron ellenőriztem a 0.5.0 mentésének átvételét és az új, vektoros M ikont az alkalmazáslistában. Új játékban az első átadást, a szerviz megnyitását és a PC gyártását is kipróbáltam. A játék helyi fájlokból indul és offline használható. Az indítóképernyő a grafika, majd a konfiguráció és a mentés betöltését mutatja, lépésenként 400 ms szünettel.
 
 Az APK a .NET Android változat. A Unity-forrás helyi Editor DLL-ekkel lefordult. Unity futáspróba, fizikai telefonos teszt és Play-kiadás még nincs. Az APK-t eltávolítás nélkül telepítsd az előző GitHub-verzióra. A későbbi Play-kiadás külön aláírása miatt előtte mentésátvitelt kell tervezni.

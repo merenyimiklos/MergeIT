@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 namespace TechEmpire {
 public partial class Game {
- static readonly int[] first={0,1,7,3,6,2,8,4};
+ static readonly int[][] garage={new[]{1,2},new[]{6,5},new[]{6,1},new[]{2,2},new[]{5,5,5},new[]{6,6},new[]{2,5,5},new[]{2,2,5}};
  int[][] recipes;
  void PrepareRecipes(){
   recipes=r.orders.Select(row=>Array.ConvertAll(row.Split(','),int.Parse)).ToArray();
@@ -12,25 +12,29 @@ public partial class Game {
    int side=Catalog.ID((family+3)%Catalog.Families,Math.Max(1,tier-2));
    list.Add(new[]{primary,side});
   }
+  // An introductory order for every new family, with a part from the garage.
+  for(int f=2;f<Catalog.Families;f++)list.Add(new[]{Catalog.ID(f,1),f%2==0?5:2});
+  list.AddRange(garage);
   recipes=list.ToArray();
  }
  public int RecipeCount=>recipes.Length;
- public int BaseCoins(int n)=>n<r.payouts.Length?r.payouts[n]:25+15*(1<<(Catalog.Tier(recipes[n][0])-1));
- public int BaseXP(int n)=>n<r.experience.Length?r.experience[n]:5+4*(1<<(Catalog.Tier(recipes[n][0])-1));
+ public int BaseCoins(int n)=>n>=RecipeCount-garage.Length?15*recipes[n].Sum(id=>Catalog.Tier(id)==2?2:1)-15:n<r.payouts.Length?r.payouts[n]:25+15*(1<<(Catalog.Tier(recipes[n][0])-1));
+ public int BaseXP(int n)=>n>=RecipeCount-garage.Length?BaseCoins(n)/5:n<r.experience.Length?r.experience[n]:5+4*(1<<(Catalog.Tier(recipes[n][0])-1));
+ bool Eligible(int n)=>n>=0&&n<RecipeCount&&recipes[n].All(id=>Available(Catalog.Family(id))&&Catalog.Tier(id)<=Math.Min(10,2+s.done/5));
  public void PrepareJobs(){
- if(s.active?.Length==8&&s.active.All(x=>x>=0&&x<RecipeCount)&&s.active.Distinct().Count()==8)return;
- s.active=Enumerable.Repeat(-1,8).ToArray();
- for(int i=0;i<8;i++){
- int candidate=i==0?s.jobs[0]%6:i==3||i==5||i==7?r.orders.Length+i+2:first[i];
- s.active[i]=FreeRecipe(candidate);
- }
+  int start=RecipeCount-garage.Length;
+  int[] first={0,start+1,start+2,start+3,start,start+4,start+5,start+7};
+  if(s.active?.Length!=8)s.active=Enumerable.Repeat(-1,8).ToArray();
+  for(int i=0;i<8;i++)
+   if(!Eligible(s.active[i])||Array.IndexOf(s.active,s.active[i])!=i)s.active[i]=-1;
+  for(int i=0;i<8;i++)if(s.active[i]<0)s.active[i]=FreeRecipe(first[i]);
  }
  int FreeRecipe(int candidate){
- for(int i=0;i<RecipeCount;i++){
- int n=(candidate+i)%RecipeCount;
- if(!s.active.Contains(n)&&(n<r.orders.Length||Catalog.Tier(recipes[n][0])<=Math.Min(10,2+s.done/5)))return n;
- }
- return candidate%RecipeCount;
+  for(int i=0;i<RecipeCount;i++){
+   int n=(candidate+i)%RecipeCount;
+   if(!s.active.Contains(n)&&Eligible(n))return n;
+  }
+  throw new InvalidOperationException("No available order");
  }
  public int Job(int customer)=>s.active[customer];
  public int[] Items(int customer){
@@ -51,14 +55,19 @@ public partial class Game {
  Calendar(now);undo=-1;
  foreach(int i in ids)s.board[i]=0;
  int n=Job(customer);s.gold+=Coins(n);s.xp+=Experience(n);
- s.active[customer]=FreeRecipe(r.orders.Length+(s.done*7+customer*3)%20+20*((s.jobs[customer]+customer)%Math.Min(10,2+s.done/5)));s.jobs[customer]++;s.done++;s.dayCount++;s.weekCount++;
+ var choices=Enumerable.Range(0,RecipeCount).Where(i=>!s.active.Contains(i)&&Eligible(i)).ToArray();
+ int newest=StationAt(s.campus);
+ var intro=choices.Where(i=>Catalog.Source(recipes[i][0])==newest&&Catalog.Tier(recipes[i][0])==1).ToArray();
+ if(s.campus>0&&intro.Length>0&&(s.done==r.milestones[s.campus-1]||s.done%3==1))choices=intro;
+ s.active[customer]=choices[(s.done*7+customer*3+s.jobs[customer])%choices.Length];
+ s.jobs[customer]++;s.done++;s.dayCount++;s.weekCount++;
  s.open=Math.Min(s.open+1,s.board.Length);return true;
  }
  public bool CanBuild=>s.campus<7&&s.gold>=r.prices[s.campus]&&s.done>=r.milestones[s.campus];
  public bool Build(){
  if(!CanBuild)return false;
  undo=-1;s.gold-=r.prices[s.campus++];s.gems+=2;s.weekCount+=3;
- s.energy=Math.Min(r.capacity,s.energy+10);return true;
+ s.energy=Math.Min(r.capacity,s.energy+10);SyncWorkshop();return true;
  }
  public bool Calendar(long now){
  int d=(int)(now/86400)+1,w=(d+2)/7;bool changed=false;

@@ -61,7 +61,8 @@ public partial class WorkshopUI {
  if(page==1){int k=Grid(a,b);if(k>=0&&k<S.bag.Length&&S.bag[k]!=0){
  int dest=game.Take(k);if(dest>=0){page=0;Done(dest);}else Info(Full());}return;}
  if(page==2){
-  if(b>=281&&b<=357){if(a<=120)albumFamily=(albumFamily+19)%20;else if(a>=580)albumFamily=(albumFamily+1)%20;}
+  if(b>=281&&b<=357){if(a<=120||a>=580){do{albumFamily=(albumFamily+(a<=120?19:1))%20;}while(!game.Available(albumFamily));}}
+  else if(b>=990&&b<=1072&&S.campus<7)page=4;
   else if(b>=420&&b<764&&a>=24&&a<676){int tier=(int)((b-420)/172)*5+(int)((a-24)/131)+1;int id=Catalog.ID(albumFamily,tier);if(game.Found(id))Info(Name(id));}
   return;
  }
@@ -108,7 +109,7 @@ public partial class WorkshopUI {
  float c=Cell;
  for(int i=0;i<S.board.Length;i++){
  float a=Left+i%R.columns*c,b=246+i/R.columns*c;int v=S.board[i];
- bool pair=selected>=0&&i!=selected&&Game.Pair(v,S.board[selected]);
+ bool pair=selected>=0&&i!=selected&&Game.Pair(v,S.board[selected])&&game.Available(Catalog.Family(v));
  if(i==selected||pair)B(a,b,c,c,pair?mint:gold,16);
  B(a+4,b+4,c-8,c-8,i>=S.open?blue:pair?0xafffea:(i%R.columns+i/R.columns)%2==0?0xc1dbef:0xd9ecfa,14);
  if(i>=S.open){T("+"+(i-S.open+1),a+c/2,b+c/2,22,light);continue;}

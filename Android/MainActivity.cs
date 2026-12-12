@@ -8,8 +8,8 @@ using System.IO;
 using System.Text.Json;
 using TechEmpire;
 [assembly:UsesPermission(Android.Manifest.Permission.Vibrate)]
-[assembly:Application(Label="MergeIT",Icon="@mipmap/ic_launcher",RoundIcon="@mipmap/ic_launcher_round")]
-[Activity(Icon="@mipmap/ic_launcher",Label="MergeIT",MainLauncher=true,ScreenOrientation=ScreenOrientation.Portrait,Theme="@android:style/Theme.Material.NoActionBar",Exported=true)]
+[assembly:Application(Label="MergeIT",Icon="@mipmap/mergeit",RoundIcon="@mipmap/mergeit")]
+[Activity(Icon="@mipmap/mergeit",Label="MergeIT",MainLauncher=true,ScreenOrientation=ScreenOrientation.Portrait,Theme="@android:style/Theme.Material.NoActionBar",Exported=true)]
 public class MainActivity:Activity {
  Table table;
  protected override void OnCreate(Bundle b){

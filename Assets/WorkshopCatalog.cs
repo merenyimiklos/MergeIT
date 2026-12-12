@@ -56,13 +56,34 @@ public static class Catalog {
  public static string Label(int id,int language)=>language==0?HungarianModels[Family(id)][Tier(id)-1]:Names[language][Family(id)]+" "+Models[Tier(id)-1];
 }
 public partial class Game {
+ // Chapter indices follow the buildings in Headings().
+ static readonly int[] stationOrder={0,1,4,2,3,5,6,7};
+ public int StationAt(int chapter)=>stationOrder[chapter];
+ public bool Unlocked(int g)=>g>=0&&g<Catalog.Stations&&Array.IndexOf(stationOrder,g)<=s.campus;
+ public bool Available(int family){
+  if(family==3||family==14)return s.campus>=3;
+  if(family>=11&&family<=13)return s.campus>=2;
+  return Unlocked(Catalog.Source(Catalog.ID(family,1)));
+ }
+ public void SyncWorkshop(){
+  for(int i=0;i<s.board.Length;i++){
+   int id=s.board[i];
+   if(id>=13&&id<=20&&!Unlocked(id-13))s.board[i]=0;
+  }
+  for(int g=0;g<Catalog.Stations;g++){
+   if(!Unlocked(g))continue;
+   if(!Available(Catalog.Outputs[g][s.output[g]]))s.output[g]=0;
+   PlaceStation(g);
+  }
+  PrepareJobs();
+ }
  public void ExpandWorkshop(){
   s.stock=Expand(s.stock,r.charges);Array.Resize(ref s.ready,Catalog.Stations);
   s.stationLevels=Enumerable.Repeat(1,Catalog.Stations).ToArray();
   s.output=new int[Catalog.Stations];s.discovered=new int[Catalog.Families];
   for(int id=1;id<=12;id++)if((s.seen&(1<<(id-1)))!=0)Discover(id);
   foreach(var id in s.board.Concat(s.bag))Discover(id);
-  for(int g=2;g<Catalog.Stations;g++)PlaceStation(g);
+
   s.musicOn=s.effectsOn=true;s.musicVolume=35;s.effectsVolume=65;
  }
  static int[] Expand(int[] values,int defaultValue){
@@ -70,7 +91,7 @@ public partial class Game {
   Array.Copy(values,result,Math.Min(values.Length,result.Length));return result;
  }
  public bool PlaceStation(int g){
-  if(g<2||g>=Catalog.Stations||Array.IndexOf(s.board,g+13)>=0)return false;
+  if(!Unlocked(g)||Array.IndexOf(s.board,g+13)>=0)return false;
   int i=s.open>21?Array.IndexOf(s.board,0,21,s.open-21):-1;
   if(i<0)i=Empty();
   if(i<0)return false;
@@ -78,13 +99,14 @@ public partial class Game {
  }
  public int Capacity(int g)=>r.charges+2*(s.stationLevels[g]-1);
  public bool ImproveStation(int g){
-  if(g<0||g>=Catalog.Stations||s.stationLevels[g]>=5)return false;
+  if(!Unlocked(g)||s.stationLevels[g]>=5)return false;
   int cost=80*s.stationLevels[g];if(s.gold<cost)return false;
   undo=-1;s.gold-=cost;s.stationLevels[g]++;return true;
  }
  public int Make(int g,long now){
+  if(!Unlocked(g)||!Available(Catalog.Outputs[g][s.output[g]]))return -1;
   Tick(now);int slot=Empty();
-  if(g<0||g>=Catalog.Stations||slot<0||s.energy<r.cost||s.stock[g]<=0)return -1;
+  if(slot<0||s.energy<r.cost||s.stock[g]<=0)return -1;
   undo=-1;if(s.energy==r.capacity)s.tick=now;s.energy-=r.cost;
   int family=Catalog.Outputs[g][s.output[g]];
   int cap=Capacity(g);

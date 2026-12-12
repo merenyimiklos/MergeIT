@@ -43,7 +43,7 @@ public partial class WorkshopUI {
  if(page==7&&b>=1040&&b<=1135){page=4;return;}
  }
  if(page==4&&b>=912&&b<=1000&&S.campus<7){
- if(game.Build()){builtUntil=clock+1.4f;Done();Info("+2 ◆    +10 "+L("energia","energy","Energie"));}
+ if(game.Build()){builtUntil=clock+1.4f;Done();Info(L("Új gép","New machine","Neues Gerät")+" • "+Catalog.StationNames[S.language][game.StationAt(S.campus)]);}
  else Info(L("Még több érme vagy teljesítés kell.","Earn more coins or finish more jobs.","Mehr Münzen oder Aufträge nötig."));
  }else if((page==5||page==7)&&a>=455&&a<670){
  int top=page==7?550:280;
@@ -94,7 +94,8 @@ public partial class WorkshopUI {
  B(22,685,656,138,blue,28);I(17+k,93,751,121);
  var lines=Story(k).Split('|');T(people[k],403,709,21,gold);T(lines[0],406,751,20);T(lines[1],406,785,20);
  if(k<7){
- T(names[k+1]+"   •   "+R.prices[k]+" ●",350,869,26,gold);
+ T(names[k+1]+"   •   "+R.prices[k]+" ●",350,848,24,gold);
+ T(L("Feloldás","Unlock","Freischaltung")+"   •   "+Catalog.StationNames[S.language][game.StationAt(k+1)],350,887,21,mint);
  Button(L("Építés","Build","Bauen")+"    "+Math.Min(S.done,R.milestones[k])+" / "+R.milestones[k]+" "+L("rendelés","jobs","Aufträge"),60,912,580,80,game.CanBuild?mint:blue,game.CanBuild?ink:white);
 
  }else T(L("Elkészült az informatikai központ!","Campus complete!","IT-Zentrum fertig!"),350,931,30,gold);
