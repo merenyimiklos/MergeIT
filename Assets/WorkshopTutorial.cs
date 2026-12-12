@@ -16,7 +16,7 @@ public partial class WorkshopUI {
  }
  static readonly Step[] tour={
    new Step(0,20,242,660,195,"read","Üdv a garázsban! Én vagyok Lili. Építsünk együtt egy kis műhelyből IT-központot!","Welcome! I'm Lili. Let's turn this little garage into an IT campus!","Willkommen! Ich bin Lili. Bauen wir aus dieser Garage ein IT-Zentrum!"),
-   new Step(0,274,14,405,64,"read","A villám a gyártáshoz kell. Az energia idővel visszatér. Az érmékből gépeket és épületeket fejleszthetsz.","Energy refills over time. Use it to make parts. Spend coins on buildings and machines.","Energie lädt sich auf. Du brauchst sie für Teile. Mit Münzen baust du Gebäude und Geräte aus."),
+   new Step(0,274,14,405,64,"read","A gyártáshoz állóképesség kell. Idővel visszatöltődik. A tartalékot itt használhatod fel.","Energy refills over time. Use it to make parts. Spend coins on buildings and machines.","Energie lädt sich auf. Du brauchst sie für Teile. Mit Münzen baust du Gebäude und Geräte aus."),
    new Step(0,16,91,666,138,"swipe","Nyolc vevő vár rád. Húzd balra a kártyákat, hogy a többieket is lásd!","Eight customers are waiting. Swipe the cards to the left to see more!","Acht Kunden warten. Wische die Karten nach links, um mehr zu sehen!"),
    new Step(0,21,99,78,109,"tap","Mei portréja megnyitja a teljes listáját. Koppints rá, hogy megnézzük a kérését!","Tap Mei's portrait to inspect her whole order.","Tippe auf Meis Bild, um ihren ganzen Auftrag zu sehen."),
    new Step(0,54,431,590,74,"list","A türkiz keret azt jelenti, hogy megvan a tárgy. Koppints a második sorra a receptért!","A mint border means you have the item. Tap the second row to see its recipe.","Ein grüner Rahmen zeigt vorhandene Teile. Tippe auf die zweite Zeile für das Rezept."),
@@ -37,7 +37,7 @@ public partial class WorkshopUI {
    new Step(11,418,1175,121,53,"tap","Nyisd meg az Albumot! Itt gyűlnek az eddig felfedezett tárgyaid.","Open Album to see what you've discovered.","Öffne das Album für deine Entdeckungen."),
    new Step(2,581,283,82,71,"tap","Minden családnak tíz szintje van. A kérdőjel még ismeretlen tárgyat jelöl. Lapozz jobbra!","Each family has ten tiers. A question mark hides an undiscovered item. Tap the right arrow.","Jede Sammlung hat zehn Stufen. Fragezeichen verbergen neue Teile. Tippe rechts."),
    new Step(2,550,1175,121,53,"tap","Az új gyűjteményeket a történet nyitja meg. Előbb nézzük meg a Jutalom fület!","Story chapters unlock more collections. Open Rewards first.","Die Story öffnet mehr Sammlungen. Öffne zuerst die Prämien."),
-   new Step(5,28,281,644,106,"read","Naponta jár ajándék. A sorozat hetedik napján extra gyémántot kapsz. Az ajándékot később is átveheted ma.","Claim a gift each day. Day seven adds gems. You can collect today's gift later.","Hole täglich ein Geschenk. Tag sieben bringt Diamanten. Du kannst es heute noch abholen."),
+   new Step(5,28,281,644,106,"read","Naponta jár ajándék. A lenti küldetésekért ládákat nyithatsz, bennük extra állóképességgel.","Claim a gift each day. Day seven adds gems. You can collect today's gift later.","Hole täglich ein Geschenk. Tag sieben bringt Diamanten. Du kannst es heute noch abholen."),
    new Step(5,153,1175,122,53,"tap","Irány a Központ! Megvan az első rendelésünk, most már építkezhetünk.","Open Campus! Our first delivery lets us start building.","Öffne den Campus! Nach der ersten Lieferung können wir bauen."),
    new Step(8,532,190,66,52,"tap","Két ujjal nagyíthatsz, egy ujjal mozgathatod a várost. Most koppints a pluszra!","Pinch to zoom and drag to explore. Tap the plus button now!","Ziehe die Stadt mit einem Finger und zoome mit zwei. Tippe jetzt auf Plus."),
    new Step(8,42,1074,365,58,"tap","A városban külön telkek is vannak. Keressünk egyet a kiemelt gombbal!","Find a lot for an extra building using the highlighted button.","Suche mit der markierten Taste ein Grundstück für ein weiteres Gebäude."),
@@ -119,10 +119,12 @@ public partial class WorkshopUI {
   S.tutorial++;ShowStep();Save();
  }
  public void Down(float a,float b){
+  if(AlertsOpen){pressedAlert=AlertHit(a,b);return;}
   if(!Guiding){GameDown(a,b);return;}
   guideTouch=true;gx=fx=a;gy=fy=b;
  }
  public void Drag(float a,float b){
+  if(AlertsOpen)return;
   if(!Guiding){GameDrag(a,b);return;}
   if(guideTouch){
    fx=a;fy=b;
@@ -130,6 +132,7 @@ public partial class WorkshopUI {
   }
  }
  public void Up(float a,float b){
+  if(AlertsOpen){AlertUp(a,b);return;}
   if(!Guiding){
    int prevPage=page,chapter=S.campus,done=S.done,prevStation=station,level=S.stationLevels[station];
    GameUp(a,b);

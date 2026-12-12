@@ -4,11 +4,13 @@
 <OutputType>Exe</OutputType>
 <ApplicationTitle>MergeIT</ApplicationTitle>
 <ApplicationId>hu.mergeit.techempire</ApplicationId>
-<ApplicationVersion>7</ApplicationVersion>
-<ApplicationDisplayVersion>0.7.0</ApplicationDisplayVersion>
+<ApplicationVersion>8</ApplicationVersion>
+<ApplicationDisplayVersion>0.8.0</ApplicationDisplayVersion>
 <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
 <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
-<AndroidPackageFormats>apk</AndroidPackageFormats>
+<AndroidPackageFormats Condition="'$(Configuration)'=='Debug'">apk</AndroidPackageFormats>
+<AndroidPackageFormats Condition="'$(Configuration)'=='Release'">aab</AndroidPackageFormats>
+<RunAOTCompilation>false</RunAOTCompilation>
 <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
 <AndroidUseAssemblyStore>true</AndroidUseAssemblyStore>
 <PublishTrimmed>false</PublishTrimmed>

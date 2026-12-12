@@ -10,13 +10,14 @@ using TechEmpire;
 [assembly:UsesPermission(Android.Manifest.Permission.Vibrate)]
 [assembly:Application(Label="MergeIT",Icon="@mipmap/mergeit",RoundIcon="@mipmap/mergeit")]
 [Activity(Icon="@mipmap/mergeit",Label="MergeIT",MainLauncher=true,ScreenOrientation=ScreenOrientation.Portrait,Theme="@android:style/Theme.Material.NoActionBar",Exported=true)]
-public class MainActivity:Activity {
+public partial class MainActivity:Activity {
  Table table;
  protected override void OnCreate(Bundle b){
  base.OnCreate(b);table=new Table(this);SetContentView(table);
  table.SetOnApplyWindowInsetsListener(new Insets());
  }
- protected override void OnResume(){base.OnResume();table?.AudioFocus(true);}
+ protected override void OnResume(){base.OnResume();Reminders.Cancel(this);table?.AudioFocus(true);}
+ protected override void OnStop(){if(!IsChangingConfigurations)Reminders.Schedule(this,table?.ui?.LiveGame);base.OnStop();}
  protected override void OnDestroy(){table?.sound?.Dispose();base.OnDestroy();}
  protected override void OnPause(){table?.AudioFocus(false);table?.ui?.Save();base.OnPause();}
  class Insets:Java.Lang.Object,View.IOnApplyWindowInsetsListener {
@@ -63,6 +64,8 @@ public class Table:View,TechEmpire.Surface,TechEmpire.SoftFocus {
  using var reader=new StreamReader(file); var rules=JsonSerializer.Deserialize<Rules>(reader.ReadToEnd(),options);
  var store=new Saves(context.FilesDir.AbsolutePath,s=>JsonSerializer.Serialize(s,options),j=>JsonSerializer.Deserialize<State>(j,options));
  ui=new WorkshopUI(rules,store,()=>PerformHapticFeedback(FeedbackConstants.VirtualKey));
+ var activity=(MainActivity)context;
+ ui.Notifications=activity.NotificationOptions;ui.ApplyAlerts=activity.ApplyAlerts;ui.Privacy=activity.ShowPrivacy;
  sound=new WorkshopSound(Context);
  ui.Effect=sound.Play;
  ui.AudioChanged=()=>sound.Apply(ui.game.s);
@@ -79,8 +82,9 @@ public class Table:View,TechEmpire.Surface,TechEmpire.SoftFocus {
  if(stage<3&&ms>=next)Step();
  if(stage<3||ms<next)Intro.Show(this,stage,ms%1000000/1000f);
  else{
+  if(active)((MainActivity)Context).Prompt();
   ui.Update(ms%100000000/1000f);
-  if(ui.Guiding){
+  if(ui.Guiding||ui.AlertsOpen){
    if(blurred==null){
     blurred=Bitmap.CreateBitmap(140,248,Bitmap.Config.Argb8888);
     blurCanvas=new Canvas(blurred);blurCanvas.Scale(.2f,.2f);

@@ -1,6 +1,20 @@
 # MergeIT · Tech Empire
 
-Magyar nyelvű, offline merge játék. A 0.7.0 változatban a garázsból nyolc fejezet alatt épül fel az Auróra informatikai központ. A Unity projekt és a külön .NET Android alkalmazás ugyanazt a C# játékszabályt, felületet, grafikát és induló adatokat használja.
+Magyar nyelvű, offline merge játék. A 0.8.0 változatban a garázsból nyolc fejezet alatt épül fel az Auróra informatikai központ. A Unity projekt és a külön .NET Android alkalmazás ugyanazt a C# játékszabályt, felületet, grafikát és induló adatokat használja.
+
+## Állóképesség és napi műhelyládák
+
+A 100 pontos sávból minden sikeres gyártás egy pontot használ. A gép töltete ettől külön fogy. Egy pont alapból két perc alatt tér vissza, az erőmű ezt gyorsítja. A sávra koppintva a hiányzó részt feltöltheted a tartalékból.
+
+A **Jutalom** képernyőn a napi gyártás, összevonás és átadás számít. A bronzláda 5 pontot és 15 érmét, az ezüst 10 pontot és 30 érmét, az arany 20 pontot, 45 érmét és 2 gyémántot ad. A jutalomból a 100 pont feletti rész tartalékba kerül. A küldetések UTC éjfélkor váltanak, a tartalék megmarad.
+
+| Értesítések | Napi műhelyláda |
+|---|---|
+| ![Értesítések](Alerts.png) | ![Láda](Chest.png) |
+
+Az Android-alkalmazás induláskor megkérdezi, milyen jelzéseket kérsz. A **Ne kérdezd újra indításkor** a kérdést rejti el. A **Beállítások → Értesítések** menüben később módosíthatod a választást. A bekapcsolás után Android 13-tól a rendszer is engedélyt kérhet.
+
+Az emlékeztetők helyben készülnek. Amikor háttérbe teszed a játékot, a kiválasztott kategóriákban a következő feltöltést, a következő napi és heti váltás utáni reggeli jelzést ütemezi. A napi és heti jelzés időpontja 08:00 UTC. A játék megnyitása törli a függő jelzéseket. A rendszer késleltetheti az érkezést. A telefon újraindítása után a játék következő használatakor ütemez újra.
 
 ## Lili oktatása
 
@@ -119,8 +133,20 @@ Android 8 vagy újabb, ARM64 vagy x86_64. Fejlesztői aláírású tesztcsomag.
 
 `dotnet run --project Tests` a játékszabályokat és a mentést teszteli. A `Tests/UnityCheck.ps1` Windows alatt a Unity Roslyn fordítóját és helyi DLL-jeit használja. Az Editor útvonala az `-Editor` kapcsolóval adható meg. Ez a próba nem futtatja a Unity importálást vagy az IL2CPP buildet.
 
+## Play-előkészítés
+
+A Debug APK tesztaláírással frissíti a korábbi GitHub-kiadást. A kiadási csomag helyben a következő paranccsal állítható elő.
+
+```powershell
+dotnet build Android -c Release -p:AndroidSdkDirectory=C:\Sdk -p:JavaSdkDirectory=C:\jdk
+```
+
+A net10.0-android kimenetben a hu.mergeit.techempire.aab fájlt kell a megfelelő feltöltőkulccsal aláírni. A fejlesztői kulccsal automatikusan aláírt csomagot ne használd Play-kiadásra. A 0.8.0 célverziója API 36. A Play Console-ban a kiadás előtt még szükséges az adatvédelmi oldal, az adatbiztonsági és tartalmi nyilatkozatok, a korhatár és az áruházi adatlap ellenőrzése. A GitHub-tesztelők mentéseinek átviteléről az aláírásváltás előtt gondoskodni kell.
+
 ## Tesztállapot és határok
 
-2351 sikeres automatikus ellenőrzés, köztük mind a 16 forduló megoldása és a rajzolási kód futtatása. Pixel 5 API 31 x86_64 emulátoron ellenőriztem a 0.6.0 mentésének átvételét, az oktatást, a folytatást a 10. lépéstől az alkalmazás leállítása után, valamint a gyakorlás átugrását. A játék helyi fájlokból indul és offline használható. Az indítóképernyő a grafika, majd a konfiguráció és a mentés betöltését mutatja, lépésenként 400 ms szünettel.
+Android 15 emulátoron ellenőriztem az értesítés engedélyezését, az újratöltött gép jelzését, a beállítás mentését, a kikapcsolást és a bronzláda jutalmát.
+
+2370 sikeres automatikus ellenőrzés, köztük mind a 16 forduló megoldása és a rajzolási kód futtatása. Pixel 5 API 31 x86_64 emulátoron ellenőriztem a 0.6.0 mentésének átvételét, az oktatást, a folytatást a 10. lépéstől az alkalmazás leállítása után, valamint a gyakorlás átugrását. A játék helyi fájlokból indul és offline használható. Az indítóképernyő a grafika, majd a konfiguráció és a mentés betöltését mutatja, lépésenként 400 ms szünettel.
 
 Az APK a .NET Android változat. A Unity-forrás helyi Editor DLL-ekkel lefordult. Unity futáspróba, fizikai telefonos teszt és Play-kiadás még nincs. Az APK-t eltávolítás nélkül telepítsd az előző GitHub-verzióra. A későbbi Play-kiadás külön aláírása miatt előtte mentésátvitelt kell tervezni.

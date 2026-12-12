@@ -50,7 +50,7 @@ public partial class WorkshopUI {
  cx=(u-v)*DX;cy=(u+v)*DY;
  }
  public void ZoomAt(float a,float b,float ratio){
- if(Guiding)return;
+ if(Guiding||AlertsOpen)return;
  ZoomMap(a,b,ratio);
  }
  void ZoomMap(float a,float b,float ratio){

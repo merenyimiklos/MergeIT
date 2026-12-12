@@ -330,6 +330,14 @@ try{
   Step(41,()=>Tap(67,574),restart);
   Step(42,()=>Tap(485,1145),restart);
  }
+ int selectedAlerts=-1;bool hidden=false;
+ ui.ApplyAlerts=(mask,hide)=>{selectedAlerts=mask;hidden=hide;};
+ ui.OpenAlerts(0,false,false);ui.Draw(probe);
+ Tap(470,1145);Check(ui.AlertsOpen&&ui.game.s.tutorial==1,"modal blocks tutorial");
+ Tap(320,624);Tap(229,881);Tap(460,1006);
+ Check(!ui.AlertsOpen&&selectedAlerts==7&&hidden,"custom notification options");
+ ui.OpenAlerts(7,true,true);Tap(245,885);Tap(180,1015);
+ Check(selectedAlerts==0&&!hidden&&!ui.AlertsOpen,"off and ask again");
  Tap(70,290);Check(ui.game.s.energy==100&&ui.game.s.tutorial==1,"guide blocks stray tap");
  Tour(true);
  Check(ui.game.s.done==1&&ui.game.s.campus==1&&ui.game.s.board.Contains(9)&&ui.game.s.gold==430,"live guide rewards");
@@ -355,6 +363,28 @@ try{
  Tap(105,50);Tap(490,190);
  Check(store.Load(g)&&g.s.tutorial==-2,"turn tips back on");
 }finally{tourDir.Delete(true);}
+var stamina=new Game(r,now);
+stamina.Tick(now);
+Check(!stamina.ClaimCrate(now)&&!stamina.CrateReady,"no early chest");
+for(int i=0;i<3;i++)Check(stamina.Make(0,now)>=0,"mission production");
+Check(stamina.Move(4,5)&&stamina.CrateReady,"daily merge");
+Check(stamina.ClaimCrate(now)&&stamina.s.reserve==2&&stamina.s.energy==100&&stamina.s.gold==515,"chest overflow");
+Check(!stamina.ClaimCrate(now)&&!stamina.Refill(),"no double claim or wasted reserve");
+stamina.s.energy=0;
+Check(stamina.Make(0,now)<0&&stamina.s.stock[0]==5,"empty stamina blocks charged machine");
+Check(stamina.Refill()&&stamina.s.energy==2&&stamina.s.reserve==0,"use reserve");
+stamina.s.stock[0]=0;stamina.s.ready[0]=now+45;
+Check(stamina.Make(0,now)<0&&stamina.s.energy==2,"cooldown blocks production independently");
+stamina.s.dayMade=30;stamina.s.dayMerges=15;stamina.s.dayCount=5;
+Check(stamina.ClaimCrate(now)&&stamina.ClaimCrate(now)&&!stamina.ClaimCrate(now)&&stamina.s.energy==32&&stamina.s.gems==32,"gold chest cap");
+stamina.s.stock[7]=0;stamina.s.ready[7]=now+30;
+var alerts=stamina.Reminders(now,15).ToArray();
+Check(alerts.Length==4&&alerts.Contains((now+45,1))&&alerts.Contains((now+68*stamina.EnergyInterval,0)),"actual deadlines and no locked reminders");
+Check(!stamina.Reminders(now,0).Any()&&stamina.Reminders(now,2).Single().kind==1,"reminder controls");
+Check(DateTimeOffset.FromUnixTimeSeconds(alerts.Single(x=>x.kind==10).time).DayOfWeek==DayOfWeek.Monday,"weekly reminder");
+stamina.Tick(now+86400);
+Check(stamina.s.dayMade==0&&stamina.s.dayMerges==0&&stamina.s.crateTier==0&&!stamina.ClaimCrate(now+86400),"daily reset");
+Check(!stamina.Reminders(now+86400,3).Any(),"no stale reminders");
 Console.WriteLine(count+" checks passed");
 
 class DrawingProbe:Surface {

@@ -34,6 +34,7 @@ public partial class WorkshopUI {
  "Beni plant das Stadtfinale!|Márton rettet alte Schul-PCs.|Áron plant eine Robotershow!|Nóra vernetzt die Praxen.").Split('|')[S.week%4];
  int Host=>new[]{20,18,22,19}[S.week%4];
  void CampaignTap(float a,float b){
+ if(page==5&&b>=1020&&b<=1105&&a>=62&&a<=638){if(game.ClaimCrate(Now))Done(-1,"reward");return;}
  if(page==9){HubTap(a,b);return;}
  if(page==4||page==7||page==8){
  if(b>=94&&b<=165){page=a<239?8:a<461?4:7;return;}
@@ -71,7 +72,7 @@ public partial class WorkshopUI {
  T(L("Jutalmak","Rewards","Prämien"),350,143,35,mint);
  long secs=86400-Now%86400;
  T(L("Új nap","Next day","Neuer Tag")+"    "+(secs/3600)+" h  "+(secs%3600/60)+" min",350,219,22,light);
- I(15,350,905,210);T(L("A heti ládák a Központban várnak.","Find weekly chests on Campus.","Wochentruhen gibt es im Campus."),350,1070,24,gold);
+ DrawCrate();
  }
  var titles=L("Napi ajándék|Napi rendelések|Bronzláda|Ezüstláda|Aranyláda|Összevonások|Teljes album","Daily gift|Daily orders|Bronze chest|Silver chest|Gold chest|Merges|Full album","Tagesgeschenk|Tagesaufträge|Bronzetruhe|Silbertruhe|Goldtruhe|Fusionen|Volles Album").Split('|');
  var rows=page==7?eventRows:bonusRows;

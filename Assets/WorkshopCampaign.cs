@@ -67,11 +67,11 @@ public partial class Game {
  public bool Build(){
  if(!CanBuild)return false;
  undo=-1;s.gold-=r.prices[s.campus++];s.gems+=2;s.weekCount+=3;
- s.energy=Math.Min(r.capacity,s.energy+10);SyncWorkshop();return true;
+ GiveStamina(10);SyncWorkshop();return true;
  }
  public bool Calendar(long now){
  int d=(int)(now/86400)+1,w=(d+2)/7;bool changed=false;
- if(d>s.day){s.day=d;s.dayCount=0;s.claimed&=~2;changed=true;}
+ if(d>s.day){s.day=d;s.dayCount=s.dayMade=s.dayMerges=s.crateTier=0;s.claimed&=~2;changed=true;}
  if(w>s.week){s.week=w;ResetFestivals();s.weekCount=0;s.claimed&=~28;changed=true;}
  return changed;
  }

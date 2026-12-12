@@ -71,7 +71,7 @@ public partial class WorkshopUI {
   if(b>=843&&b<=928){
    int slot=game.Make(station,Now);
    if(slot>=0){Done(slot,"produce");Info(Name(S.board[slot]));}
-   else Info(game.Empty()<0?Full():S.energy<R.cost?L("Elfogyott az energia.","Out of energy.","Energie leer."):L("Újratöltés…","Recharging…","Lädt…"));
+   else Info(game.Empty()<0?Full():S.energy<R.cost?StaminaHelp():L("Újratöltés…","Recharging…","Lädt…"));
   }else if(b>=947&&b<=1020&&S.stationLevels[station]<5){
    if(game.ImproveStation(station)){Done(-1,"reward");}
    else Info(L("Nincs elég érme.","Not enough coins.","Nicht genug Münzen."));
@@ -85,8 +85,10 @@ public partial class WorkshopUI {
   Button(L("Oktatás újra","Replay guide","Anleitung"),35,162,315,59,mint);
   Button(L("Tippek","Hints","Tipps")+"   "+Switch(S.tutorial!=-1),360,162,305,59,blue,white);
   AudioRow(true,234);AudioRow(false,503);
-  Button(L("Rezgés","Vibration","Vibration")+"   "+Switch(S.vibration),36,808,628,83,blue,white);
-  Button(L("Nyelv","Language","Sprache")+"   •   "+new[]{"Magyar","English","Deutsch"}[S.language],36,916,628,83,blue,white);
+  Button(L("Rezgés","Vibration","Vibration")+"   "+Switch(S.vibration),36,762,302,78,blue,white);
+  Button(L("Nyelv","Language","Sprache")+" • "+new[]{"Magyar","English","Deutsch"}[S.language],351,762,313,78,blue,white);
+  if(Notifications!=null)Button(L("Értesítések","Notifications","Mitteilungen"),36,859,628,74,mint);
+  if(Privacy!=null)Button(L("Adatvédelem","Privacy","Datenschutz"),36,950,628,70,blue,white);
   Button(L("Vissza a játékhoz","Back to game","Zurück zum Spiel"),36,1050,628,83,mint);
  }
  string Switch(bool on)=>on?L("Be","On","Ein"):L("Ki","Off","Aus");
@@ -123,8 +125,10 @@ public partial class WorkshopUI {
     if(music)S.musicVolume=value;else S.effectsVolume=value;
    }else return;
    AudioChanged?.Invoke();if(!music)Sound("tap");
-  }else if(b>=808&&b<=891){S.vibration=!S.vibration;if(S.vibration)buzz?.Invoke();}
-  else if(b>=916&&b<=999)S.language=(S.language+1)%3;
+  }else if(b>=762&&b<=840&&a<345){S.vibration=!S.vibration;if(S.vibration)buzz?.Invoke();}
+  else if(b>=762&&b<=840)S.language=(S.language+1)%3;
+  else if(b>=859&&b<=933)Notifications?.Invoke();
+  else if(b>=950&&b<=1020)Privacy?.Invoke();
   else if(b>=1050&&b<=1133)page=settingsReturn;
   Save();
  }
