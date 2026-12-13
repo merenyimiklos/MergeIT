@@ -157,7 +157,7 @@ dotnet build Android -c Release -p:AndroidSdkDirectory=C:\Sdk -p:JavaSdkDirector
 
 A net10.0-android kimenetben a hu.mergeit.techempire.aab fájlt kell a megfelelő feltöltőkulccsal aláírni. A fejlesztői kulccsal automatikusan aláírt csomagot ne használd Play-kiadásra. A 0.9.0 célverziója API 36. A Play Console-ban a kiadás előtt még szükséges az adatvédelmi oldal, az adatbiztonsági és tartalmi nyilatkozatok, a korhatár és az áruházi adatlap ellenőrzése. A GitHub-tesztelők mentéseinek átviteléről az aláírásváltás előtt gondoskodni kell.
 
-A 0.9.1 aláírásához másold az aláíratlan fájlt a `Builds/MergeIT-0.9.1-unsigned.aab` útvonalra. A `Tools/Sign-MergeIT.cmd` a C:\jdk vagy a JAVA_HOME JDK-ját használja. Első futtatáskor új feltöltőkulcsot hoz létre a felhasználó .android mappájában (mergeit-upload.p12), később ezt használja. Már regisztrált feltöltőkulcs esetén csak a megfelelő kulccsal folytasd. A JDK közvetlenül kéri a jelszót. A kulcsot és a jelszót külön, biztonságosan őrizd meg. Sikeres ellenőrzés után a kimenet `Builds/MergeIT-0.9.1-play.aab`.
+A 0.9.1 aláírásához másold az aláíratlan fájlt a `Builds/MergeIT-0.9.1-unsigned.aab` útvonalra. A `Tools/Sign-MergeIT.cmd` a C:\jdk vagy a JAVA_HOME JDK-ját használja. A már regisztrált mergeit-upload.p12 fájlt keresi a felhasználó .android mappájában. A JDK közvetlenül kéri a jelszót. A kulcsot és a jelszót külön, biztonságosan őrizd meg. Sikeres ellenőrzés után a kimenet `Builds/MergeIT-0.9.1-play.aab`.
 
 ## Tesztállapot és határok
 
@@ -171,6 +171,12 @@ Az APK a .NET Android változat. A Unity-forrás helyi Editor DLL-ekkel lefordul
 
 ## Zárt Play-teszt
 
-A GitHub Actions **MergeIT Play Alpha** munkafolyamat kézzel indítható a main ágról. A build csak tesztel és aláíratlan AAB-t készít. A draft az Alpha csatornára tölt fel piszkozatot. A completed az Alpha tesztelőinek szánt kiadást kezdeményezi, amelyhez Google-felülvizsgálat szükséges lehet. Mindig használj új, növekvő verziókódot. Frissítsd a Play/notes/whatsnew-hu-HU szövegét is.
+A [MergeIT Play Alpha](https://github.com/merenyimiklos/MergeIT/actions/workflows/play-alpha.yml) munkafolyamat a main ágról indítható. Csak az Alpha tesztcsatornát kezeli. Az aláírókulcs és a jelszó a helyi gépen marad. A GitHub OIDC és a Google Workload Identity Federation rövid ideig érvényes hozzáférést biztosít a kiadási feladatnak. A szolgáltatásfiók a fejlesztői fióktól további jogosultságokat örököl, ezért a workflow módosítását kezeld kiemelt figyelemmel.
 
-A play-alpha környezet GitHub Secrets beállításaiban szükséges az ANDROID_KEYSTORE_BASE64 (a MergeIT feltöltőkulcs Base64 formában), az ANDROID_KEYSTORE_PASSWORD (PKCS12 jelszó) és a GOOGLE_PLAY_SERVICE_ACCOUNT_JSON (tesztkiadásra jogosult Google-szolgáltatásfiók). A kulcs álneve mergeit-upload. A titkok ne kerüljenek a repó fájljaiba, naplóba vagy üzenetbe. A kiadási lépés ellenőrzi a nyilvános feltöltőtanúsítvány ujjlenyomatát. A feltöltés előtt zárd le a Play Console-ban függő kézi kiadást.
+1. Emeld az ApplicationVersion értékét az Android/MergeIT.csproj fájlban. A Play minden új feltöltéshez új verziókódot vár. Frissítsd az ApplicationDisplayVersion értékét és a Play/notes/whatsnew-hu-HU kiadási jegyzetet. A változtatásokat küldd a main ágra.
+2. Fordíts helyben vagy indítsd a **build** módot. A letöltött aláíratlan fájlt mentsd Builds/MergeIT-VERZIÓ-unsigned.aab néven. Használd a kijelzett verziót, például 0.9.1. A fájl sose legyen a fejlesztői kulccsal automatikusan aláírt változat.
+3. Futtasd a Tools/Sign-MergeIT.cmd fájlt a már regisztrált MergeIT kulccsal. A kulcs elvesztése esetén a Play Console-ban kérj feltöltőkulcs-visszaállítást.
+4. Indítsd el a Tools/Play-Alpha.cmd fájlt, vagy húzd rá a helyileg aláírt AAB-t. A programhoz Python 3, JDK, .NET Android SDK és a repóhoz írási joggal bejelentkezett GitHub CLI szükséges. A fájl egy nem publikált GitHub Release-piszkozatba kerül. Ezt a piszkozatot hagyd nem nyilvánosan.
+5. Az **1 / check** a korábban előkészített csomagot összeveti a Play könyvtárával, a tesztcsatorna módosítása nélkül. A **2 / draft** új Play-piszkozatot hoz létre, amelyet a Console-ban kell befejezni. A **3 / completed** közvetlenül a zárt tesztre küldi az új csomagot. Ez Google-felülvizsgálatot indíthat. Ugyanazzal a kóddal ne indítsd mindkét feltöltést. Az indításkor megjelenő GitHub-hivatkozáson ellenőrizd az eredményt.
+
+A GitHub weboldalán a kézi futtatáshoz az indító által kiírt asset_id és SHA-256 szükséges. A workflow az aláírást és az ujjlenyomatot is ellenőrzi. Az API-művelet előtt fejezd be a kézi szerkesztést a Play Console-ban.
