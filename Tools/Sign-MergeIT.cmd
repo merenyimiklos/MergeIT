@@ -4,9 +4,9 @@ cd /d "%~dp0.." || exit /b 1
 set "BIN=C:\jdk\bin"
 if not exist "%BIN%\jarsigner.exe" set "BIN=%JAVA_HOME%\bin"
 set "KEY=%USERPROFILE%\.android\mergeit-upload.p12"
-set "SRC=Builds\MergeIT-0.9.0-unsigned.aab"
-set "OUT=Builds\MergeIT-0.9.0-play.aab"
-set "TMPBUNDLE=Builds\MergeIT-0.9.0-%RANDOM%-%RANDOM%.aab"
+set "SRC=Builds\MergeIT-0.9.1-unsigned.aab"
+set "OUT=Builds\MergeIT-0.9.1-play.aab"
+set "TMPBUNDLE=Builds\MergeIT-0.9.1-%RANDOM%-%RANDOM%.aab"
 if not exist "%SRC%" goto fail
 if exist "%OUT%" goto exists
 if exist "%TMPBUNDLE%" goto fail
@@ -21,7 +21,7 @@ echo Signing with %KEY%
 "%BIN%\jarsigner.exe" -keystore "%KEY%" -signedjar "%TMPBUNDLE%" "%SRC%" mergeit-upload || goto fail
 "%BIN%\jarsigner.exe" -verify "%TMPBUNDLE%" || goto fail
 "%BIN%\keytool.exe" -printcert -jarfile "%TMPBUNDLE%" | findstr /C:"SHA256:" || goto fail
-ren "%TMPBUNDLE%" "MergeIT-0.9.0-play.aab" || goto fail
+ren "%TMPBUNDLE%" "MergeIT-0.9.1-play.aab" || goto fail
 echo Signed bundle ready: %CD%\%OUT%
 pause
 exit /b 0

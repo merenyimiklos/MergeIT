@@ -66,7 +66,7 @@ public partial class WorkshopUI {
  if(b>=1174&&b<=1230&&a>=20&&a<680){
  helpItem=-1;rewardTab=0;page=new[]{0,8,1,2,5}[(int)((a-20)/132)];selected=-1;return;}
  if(b>10&&b<82&&a>=10&&a<265){if(page!=3)settingsReturn=page;page=3;return;}
- if(b>=12&&b<=80&&a>=274&&a<=422){UseReserve();return;}
+ if(b>=12&&b<=80&&a>=274&&a<=422){ExplainStamina();return;}
  if(page==11){StationTap(a,b);return;}
  if(page>=4){CampaignTap(a,b);return;}
  if(page==1){int k=Grid(a,b);if(k>=0&&k<S.bag.Length&&S.bag[k]!=0){
@@ -105,7 +105,7 @@ public partial class WorkshopUI {
  B(10,12,249,66,blue);I(15,47,45,63);T("MergeIT",153,31,24,mint);T(L("Beállítások","Settings","Optionen")+"  ›",155,58,22,white);
  B(274,16,148,60,blue);T(S.energy+" / "+R.capacity,348,37,23,gold);
  long left=Math.Max(0,S.tick+game.EnergyInterval-Now);
- T(S.reserve>0?L("Tartalék ","Reserve ","Reserve ")+"+"+S.reserve:S.energy==R.capacity?L("Állóképesség","Stamina","Ausdauer"):"+"+1+"   "+left/60+":"+(left%60).ToString("00"),348,62,15,light);
+ T(S.energy>=R.capacity?L("Állóképesség","Stamina","Ausdauer"):"+"+1+"   "+left/60+":"+(left%60).ToString("00"),348,62,15,light);
  B(432,16,125,60,blue);B(567,16,110,60,blue);T("● "+S.gold,494,46,24,gold);T("◆ "+S.gems,622,46,24,0xe2aaff);
  if(page==11)StationView();else if(page>=9)DrawFestival();else if(page==0)Board();else if(page>=4)CampaignDraw();else Panel();
  string[] tabs={L("Műhely","Workshop","Werkstatt"),L("Központ","Campus","Campus"),L("Raktár","Storage","Lager"),L("Album","Album","Album"),L("Jutalom","Rewards","Prämien")};

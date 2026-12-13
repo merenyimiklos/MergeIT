@@ -16,7 +16,7 @@ public partial class WorkshopUI {
  }
  static readonly Step[] tour={
    new Step(0,20,242,660,195,"read","Üdv a garázsban! Én vagyok Lili. Építsünk együtt egy kis műhelyből IT-központot!","Welcome! I'm Lili. Let's turn this little garage into an IT campus!","Willkommen! Ich bin Lili. Bauen wir aus dieser Garage ein IT-Zentrum!"),
-   new Step(0,274,14,405,64,"read","A gyártáshoz állóképesség kell. Idővel visszatöltődik. A tartalékot itt használhatod fel.","Energy refills over time. Use it to make parts. Spend coins on buildings and machines.","Energie lädt sich auf. Du brauchst sie für Teile. Mit Münzen baust du Gebäude und Geräte aus."),
+   new Step(0,274,14,405,64,"read","A gyártáshoz állóképesség kell. A jutalmakkal 100 fölé mehetsz. 100 alatt újra töltődik.","Energy refills over time. Use it to make parts. Spend coins on buildings and machines.","Energie lädt sich auf. Du brauchst sie für Teile. Mit Münzen baust du Gebäude und Geräte aus."),
    new Step(0,16,91,666,138,"swipe","Nyolc vevő vár rád. Húzd balra a kártyákat, hogy a többieket is lásd!","Eight customers are waiting. Swipe the cards to the left to see more!","Acht Kunden warten. Wische die Karten nach links, um mehr zu sehen!"),
    new Step(0,21,99,78,109,"tap","Mei portréja megnyitja a teljes listáját. Koppints rá, hogy megnézzük a kérését!","Tap Mei's portrait to inspect her whole order.","Tippe auf Meis Bild, um ihren ganzen Auftrag zu sehen."),
    new Step(0,54,431,590,74,"list","A türkiz keret azt jelenti, hogy megvan a tárgy. Koppints a második sorra a receptért!","A mint border means you have the item. Tap the second row to see its recipe.","Ein grüner Rahmen zeigt vorhandene Teile. Tippe auf die zweite Zeile für das Rezept."),

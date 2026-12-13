@@ -35,7 +35,7 @@ public partial class Game {
  Array.Copy(start,s.board,Math.Min(start.Length,s.open));
  ExpandWorkshop();PrepareRecipes();PrepareJobs();ResetFestivals();
  }
- public bool Valid(State a)=>a!=null&&(a.version==1||(a.version==2||(a.version==3||(a.version==4||(a.version==5||a.version==6)&&ValidWorkshop(a))&&ValidEvents(a.festivals))&&ValidPlots(a.plots))&&a.jobs?.Length==8&&a.jobs.All(x=>x>=0)&&a.campus>=0&&a.campus<=7&&a.streak>=0&&a.streak<=7)&&a.board?.Length==r.rows*r.columns&&a.open>=7&&a.open<=a.board.Length&&a.bag?.Length==r.storage&&a.stock?.Length==(a.version<5?2:8)&&a.ready?.Length==(a.version<5?2:8)&&a.board.All(v=>v==0||v>=13&&v<=(a.version>=5?20:14)||Catalog.Item(v))&&a.board.Count(v=>v==13)==1&&(a.version==6||a.board.Count(v=>v==14)==1)&&a.bag.All(v=>v==0||Catalog.Item(v))&&a.language>=0&&a.language<3&&a.done>=0&&a.energy>=0&&a.energy<=r.capacity&&a.gold>=0&&a.tick>0;
+ public bool Valid(State a)=>a!=null&&(a.version==1||(a.version==2||(a.version==3||(a.version==4||(a.version==5||a.version==6)&&ValidWorkshop(a))&&ValidEvents(a.festivals))&&ValidPlots(a.plots))&&a.jobs?.Length==8&&a.jobs.All(x=>x>=0)&&a.campus>=0&&a.campus<=7&&a.streak>=0&&a.streak<=7)&&a.board?.Length==r.rows*r.columns&&a.open>=7&&a.open<=a.board.Length&&a.bag?.Length==r.storage&&a.stock?.Length==(a.version<5?2:8)&&a.ready?.Length==(a.version<5?2:8)&&a.board.All(v=>v==0||v>=13&&v<=(a.version>=5?20:14)||Catalog.Item(v))&&a.board.Count(v=>v==13)==1&&(a.version==6||a.board.Count(v=>v==14)==1)&&a.bag.All(v=>v==0||Catalog.Item(v))&&a.language>=0&&a.language<3&&a.done>=0&&a.energy>=0&&a.reserve>=0&&a.gold>=0&&a.tick>0;
  static bool ValidWorkshop(State a){
   if(a.discovered?.Length!=20||a.stationLevels?.Length!=8||a.output?.Length!=8)return false;
   return Enumerable.Range(0,8).All(g=>a.stationLevels[g]>=1&&a.stationLevels[g]<=5&&a.output[g]>=0&&a.output[g]<Catalog.Outputs[g].Length)
@@ -48,7 +48,7 @@ public partial class Game {
  }
  public bool Tick(long now){
  bool changed=Calendar(now);
- if(s.energy==r.capacity)s.tick=now;
+ if(s.energy>=r.capacity)s.tick=now;
  else if(now-s.tick>=EnergyInterval){
  long n=(now-s.tick)/EnergyInterval;
  s.energy=(int)Math.Min(r.capacity,s.energy+n);

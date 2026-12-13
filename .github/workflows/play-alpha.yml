@@ -1,0 +1,77 @@
+name: MergeIT Play Alpha
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Kiadás'
+        type: choice
+        options: [build, draft, completed]
+        default: build
+        required: true
+      version_code:
+        description: 'Új, még nem használt Play-verziókód (üresen a projekt értéke)'
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: mergeit-alpha
+  cancel-in-progress: false
+jobs:
+  alpha:
+    if: github.ref == 'refs/heads/main' && github.repository == 'merenyimiklos/MergeIT'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment: play-alpha
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test and build
+        env:
+          CODE: ${{ inputs.version_code }}
+        run: |
+          set -euo pipefail
+          sdk=$(dotnet --list-sdks | awk '/^10\./{v=$1} END{print v}')
+          dotnet new globaljson --sdk-version "$sdk" --force
+          if [[ -z "$CODE" ]]; then CODE=$(sed -n 's|.*<ApplicationVersion>\([0-9]*\)</ApplicationVersion>.*|\1|p' Android/MergeIT.csproj); fi
+          [[ $CODE =~ ^[1-9][0-9]{0,9}$ && $CODE -le 2100000000 ]] || exit 1
+          dotnet run --project Tests > "$RUNNER_TEMP/test.log"
+          tail -1 "$RUNNER_TEMP/test.log"
+          dotnet workload install android
+          dotnet build Android -c Release -p:ApplicationVersion="$CODE" -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME_21_X64"
+          cp Android/bin/Release/net10.0-android/hu.mergeit.techempire.aab MergeIT-unsigned.aab
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MergeIT-unsigned
+          path: MergeIT-unsigned.aab
+          if-no-files-found: error
+          retention-days: 7
+      - name: Sign and verify MergeIT
+        if: inputs.target != 'build'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/mergeit.p12"
+          trap 'rm -f "$key"' EXIT
+          test -n "$KEYSTORE" && test -n "$STORE_PASS" || { echo 'Missing MergeIT signing secrets'; exit 1; }
+          printf '%s' "$KEYSTORE" | base64 --decode > "$key"
+          jarsigner -keystore "$key" -storepass:env STORE_PASS -keypass:env STORE_PASS -signedjar MergeIT-play.aab MergeIT-unsigned.aab mergeit-upload
+          jarsigner -verify MergeIT-play.aab
+          keytool -printcert -jarfile MergeIT-play.aab | grep -F '9B:35:31:56:9C:BA:7E:E6:4F:BB:CB:34:B2:C7:6C:C1:1B:DB:77:4F:7C:F1:71:A7:9F:F8:0B:A6:10:3C:3D:D6'
+      - name: Google Play closed testing only
+        if: inputs.target == 'draft' || inputs.target == 'completed'
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: hu.mergeit.techempire
+          releaseFiles: MergeIT-play.aab
+          track: alpha
+          status: ${{ inputs.target }}
+          whatsNewDirectory: Play/notes

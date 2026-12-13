@@ -7,7 +7,7 @@ public static class EmpireBuild {
  [MenuItem("MergeIT/Prepare")]
  public static void Prepare(){
  PlayerSettings.productName="MergeIT";
- PlayerSettings.bundleVersion="0.9.0";PlayerSettings.Android.bundleVersionCode=9;
+ PlayerSettings.bundleVersion="0.9.1";PlayerSettings.Android.bundleVersionCode=10;
  PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown,new[]{AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Launcher.png")},IconKind.Application);
  PlayerSettings.companyName="MergeIT";
  PlayerSettings.defaultInterfaceOrientation=UIOrientation.Portrait;

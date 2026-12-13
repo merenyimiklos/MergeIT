@@ -5,13 +5,7 @@ namespace TechEmpire {
 public partial class Game {
  public long FullAt=>s.energy>=r.capacity?0:s.tick+(long)(r.capacity-s.energy)*EnergyInterval;
  public void GiveStamina(int count){
-  int added=Math.Min(count,r.capacity-s.energy);
-  s.energy+=added;s.reserve+=count-added;
- }
- public bool Refill(){
-  if(s.reserve<=0||s.energy>=r.capacity)return false;
-  int amount=Math.Min(s.reserve,r.capacity-s.energy);
-  s.reserve-=amount;s.energy+=amount;return true;
+  if(count>0)s.energy=(int)Math.Min(int.MaxValue,(long)s.energy+count);
  }
  public int Chest=>Math.Max(0,Math.Min(2,s.crateTier));
  public int MadeGoal=>(Chest==0?3:Chest==1?6:12)+(s.day%3==0?Chest:0);
@@ -37,11 +31,9 @@ public partial class Game {
 public partial class WorkshopUI {
  public Action Notifications,Privacy;
  public Game LiveGame=>practice??game;
- string StaminaHelp()=>S.reserve>0?L("Koppints fent a tartalékra!","Tap your reserve above!","Tippe oben auf die Reserve!"):L("Nézd meg a napi ládákat a Jutalomnál!","Check daily chests in Rewards!","Sieh bei den Prämien nach!");
- void UseReserve(){
-  int before=S.energy;
-  if(game.Refill()){Done(-1,"reward");Info("+"+(S.energy-before)+L(" állóképesség"," stamina"," Ausdauer"));}
-  else Info(S.energy>=R.capacity?L("Tele a sáv. A tartalék megmarad.","Full. Your reserve is safe.","Voll. Die Reserve bleibt."):L("A napi ládákban van extra állóképesség.","Daily chests contain stamina.","Tageskisten geben Ausdauer."));
+ string StaminaHelp()=>L("Nézd meg a napi ládákat a Jutalomnál!","Check daily chests in Rewards!","Sieh bei den Prämien nach!");
+ void ExplainStamina(){
+  Info(S.energy>=R.capacity?L("100 alatt indul újra a töltés.","Recharge resumes below 100.","Unter 100 lädt die Energie wieder auf."):StaminaHelp());
  }
  string MissionHint(){
   if(S.crateTier>=3||Guiding)return L("Húzd össze az egyező tárgyakat!","Drag matching items together!","Gleiche Teile verbinden!");

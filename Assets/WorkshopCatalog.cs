@@ -66,6 +66,7 @@ public partial class Game {
   return Unlocked(Catalog.Source(Catalog.ID(family,1)));
  }
  public void SyncWorkshop(){
+  if(s.reserve>0){GiveStamina(s.reserve);s.reserve=0;}
   for(int i=0;i<s.board.Length;i++){
    int id=s.board[i];
    if(id>=13&&id<=20&&!Unlocked(id-13))s.board[i]=0;
@@ -107,7 +108,7 @@ public partial class Game {
   if(!Unlocked(g)||!Available(Catalog.Outputs[g][s.output[g]]))return -1;
   Tick(now);int slot=Empty();
   if(slot<0||s.energy<r.cost||s.stock[g]<=0)return -1;
-  undo=-1;if(s.energy==r.capacity)s.tick=now;s.energy-=r.cost;s.dayMade++;s.weekMade++;
+  undo=-1;if(s.energy>=r.capacity)s.tick=now;s.energy-=r.cost;s.dayMade++;s.weekMade++;
   int family=Catalog.Outputs[g][s.output[g]];
   int cap=Capacity(g);
   int tier=s.stationLevels[g]>1&&(cap-s.stock[g]+1)%4==0?Math.Min(3,s.stationLevels[g]-1):1;
