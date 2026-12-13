@@ -5,9 +5,15 @@ on:
       target:
         description: 'Kiadás'
         type: choice
-        options: [build, draft, completed]
+        options: [build, check, draft, completed]
         default: build
         required: true
+      asset_id:
+        description: 'Az aláírt AAB GitHub-azonosítója (check, draft, completed)'
+        type: string
+      sha256:
+        description: 'A helyben aláírt fájl SHA-256 lenyomata'
+        type: string
       version_code:
         description: 'Új, még nem használt Play-verziókód (üresen a projekt értéke)'
         required: false
@@ -18,8 +24,8 @@ concurrency:
   group: mergeit-alpha
   cancel-in-progress: false
 jobs:
-  alpha:
-    if: github.ref == 'refs/heads/main' && github.repository == 'merenyimiklos/MergeIT'
+  build:
+    if: inputs.target == 'build' && github.ref == 'refs/heads/main' && github.repository == 'merenyimiklos/MergeIT'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     environment: play-alpha
@@ -50,28 +56,38 @@ jobs:
           path: MergeIT-unsigned.aab
           if-no-files-found: error
           retention-days: 7
-      - name: Sign and verify MergeIT
-        if: inputs.target != 'build'
+  play:
+    if: inputs.target != 'build' && github.ref == 'refs/heads/main' && github.repository == 'merenyimiklos/MergeIT'
+    runs-on: ubuntu-latest
+    environment: play-alpha
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Fetch and verify locally signed AAB
         env:
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+          ASSET: ${{ inputs.asset_id }}
+          DIGEST: ${{ inputs.sha256 }}
         run: |
           set -euo pipefail
-          umask 077
-          key="$RUNNER_TEMP/mergeit.p12"
-          trap 'rm -f "$key"' EXIT
-          test -n "$KEYSTORE" && test -n "$STORE_PASS" || { echo 'Missing MergeIT signing secrets'; exit 1; }
-          printf '%s' "$KEYSTORE" | base64 --decode > "$key"
-          jarsigner -keystore "$key" -storepass:env STORE_PASS -keypass:env STORE_PASS -signedjar MergeIT-play.aab MergeIT-unsigned.aab mergeit-upload
+          [[ $ASSET =~ ^[0-9]+$ && $DIGEST =~ ^[a-fA-F0-9]{64}$ ]]
+          gh api "/repos/$GITHUB_REPOSITORY/releases/assets/$ASSET" -H 'Accept: application/octet-stream' > MergeIT-play.aab
+          echo "$DIGEST  MergeIT-play.aab" | sha256sum --check
           jarsigner -verify MergeIT-play.aab
           keytool -printcert -jarfile MergeIT-play.aab | grep -F '9B:35:31:56:9C:BA:7E:E6:4F:BB:CB:34:B2:C7:6C:C1:1B:DB:77:4F:7C:F1:71:A7:9F:F8:0B:A6:10:3C:3D:D6'
-      - name: Google Play closed testing only
-        if: inputs.target == 'draft' || inputs.target == 'completed'
-        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5
+          python -m pip install --quiet 'google-auth[requests]>=2.35,<3'
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093
         with:
-          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: hu.mergeit.techempire
-          releaseFiles: MergeIT-play.aab
-          track: alpha
-          status: ${{ inputs.target }}
-          whatsNewDirectory: Play/notes
+          workload_identity_provider: projects/643159387733/locations/global/workloadIdentityPools/mergeit-alpha/providers/github-mergeit
+          service_account: meterreader-play-upload@meterreader-play-upload.iam.gserviceaccount.com
+          project_id: meterreader-play-upload
+          create_credentials_file: true
+      - name: Verify or deliver to closed Alpha
+        env:
+          MODE: ${{ inputs.target }}
+        run: python Tools/play_alpha.py

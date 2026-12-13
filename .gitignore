@@ -19,3 +19,4 @@
 /*.csproj
 *.tmp
 *.p12
+gha-creds-*.json
