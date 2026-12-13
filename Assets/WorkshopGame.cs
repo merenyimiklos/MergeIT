@@ -10,6 +10,7 @@ namespace TechEmpire {
  public string[] orders={"6,1,1","10,2","7,3","11,6,2","8,4","12,7,3","9,1","5,2","1,5,9","6,2","10,5","11,3","7,10","12,4","8,11","2,2,6"};
 }
 [Serializable] public class State {
+ public int spinDay,spinSlot,rareMask,paidLevel,weekMade,weekMerges,weekOrders,weekClaims;
  public int tutorial,guideSeen,dayMerges,dayMade,crateTier,reserve;
  public int campus,day,week,dayCount,weekCount,lastGift,streak,claimed,medals,merges;
  public int[] jobs=new int[8],active;
@@ -59,7 +60,7 @@ public partial class Game {
  public static bool Pair(int a,int b)=>a==b&&Catalog.Item(a)&&Catalog.Tier(a)<10;
  public bool Move(int i,int j){
  if(i<0||j<0||i>=s.open||j>=s.open||i==j||s.board[i]==0)return false;
- int a=s.board[i],b=s.board[j];bool merge=Pair(a,b);if(merge&&!Available(Catalog.Family(a)))return false;undo=-1;if(merge){s.merges++;s.dayMerges++;}
+ int a=s.board[i],b=s.board[j];bool merge=Pair(a,b);if(merge&&!Available(Catalog.Family(a)))return false;undo=-1;if(merge){s.merges++;s.dayMerges++;s.weekMerges++;}
  s.board[i]=merge?0:b;s.board[j]=merge?Catalog.ID(Catalog.Family(a),Catalog.Tier(a)+1):a;Discover(s.board[j]);return true;
  }
  public int Produce(int i,long now){
@@ -85,7 +86,7 @@ public partial class Game {
  }
  public void Undo(){if(undo>=0){s.board[undo]=last;s.gold-=price;undo=-1;}}
 }
-public class Saves {
+public partial class Saves {
  readonly string path;readonly Func<State,string> encode;readonly Func<string,State> decode;
  public Saves(string dir,Func<State,string> write,Func<string,State> read){path=Path.Combine(dir,"workshop.json");encode=write;decode=read;}
  public bool Load(Game game){

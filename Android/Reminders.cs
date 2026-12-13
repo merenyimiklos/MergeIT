@@ -49,9 +49,9 @@ public partial class MainActivity {
  }
  internal void ShowPrivacy(){
   new AlertDialog.Builder(this).SetTitle(Lang("Adatvédelem","Privacy","Datenschutz"))
-   .SetMessage(Lang("A MergeIT a készülékeden tárolja a játékállást és a beállításokat. Nem kér fiókot, nem használ hirdetést vagy követőkódot. Az értesítések helyben készülnek. A játék adatait az Android alkalmazásbeállításaiban törölheted.",
-    "MergeIT stores progress and settings locally. No account, ads or tracking. Reminders are generated on the device. Clear app data in Android settings to delete your progress.",
-    "MergeIT speichert Spielstand und Einstellungen lokal. Kein Konto, keine Werbung, kein Tracking. Hinweise entstehen auf dem Gerät. Daten lassen sich in Android löschen."))
+   .SetMessage(Lang("A MergeIT a készülékeden tárolja a játékállást és a beállításokat. A felhőmentést a választott szolgáltató a saját fiókodban tárolhatja. Nincs hirdetés. Az értesítések helyben készülnek. A játék adatait az Android alkalmazásbeállításaiban törölheted.",
+    "MergeIT stores progress and settings locally. Cloud saves may be stored in your account by your chosen provider. No ads. Reminders are generated on the device. Clear app data in Android settings to delete your progress.",
+    "MergeIT speichert Spielstand und Einstellungen lokal. Der gewählte Anbieter kann Spielstände in deinem Konto speichern. Keine Werbung. Hinweise entstehen auf dem Gerät. Daten lassen sich in Android löschen."))
    .SetPositiveButton("OK",(s,e)=>{}).Show();
  }
 }

@@ -60,7 +60,7 @@ public partial class Game {
  var intro=choices.Where(i=>Catalog.Source(recipes[i][0])==newest&&Catalog.Tier(recipes[i][0])==1).ToArray();
  if(s.campus>0&&intro.Length>0&&(s.done==r.milestones[s.campus-1]||s.done%3==1))choices=intro;
  s.active[customer]=choices[(s.done*7+customer*3+s.jobs[customer])%choices.Length];
- s.jobs[customer]++;s.done++;s.dayCount++;s.weekCount++;
+ s.jobs[customer]++;s.done++;s.dayCount++;s.weekCount++;s.weekOrders++;
  s.open=Math.Min(s.open+1,s.board.Length);return true;
  }
  public bool CanBuild=>s.campus<7&&s.gold>=r.prices[s.campus]&&s.done>=r.milestones[s.campus];
@@ -72,7 +72,7 @@ public partial class Game {
  public bool Calendar(long now){
  int d=(int)(now/86400)+1,w=(d+2)/7;bool changed=false;
  if(d>s.day){s.day=d;s.dayCount=s.dayMade=s.dayMerges=s.crateTier=0;s.claimed&=~2;changed=true;}
- if(w>s.week){s.week=w;ResetFestivals();s.weekCount=0;s.claimed&=~28;changed=true;}
+ if(w>s.week){s.week=w;ResetFestivals();s.weekMade=s.weekMerges=s.weekOrders=s.weekClaims=s.weekCount=0;s.claimed&=~28;changed=true;}
  return changed;
  }
  public int GiftIndex=>s.lastGift==s.day?Math.Max(0,s.streak-1):s.lastGift==s.day-1?s.streak%7:0;

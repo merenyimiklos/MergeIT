@@ -4,12 +4,13 @@
 <OutputType>Exe</OutputType>
 <ApplicationTitle>MergeIT</ApplicationTitle>
 <ApplicationId>hu.mergeit.techempire</ApplicationId>
-<ApplicationVersion>8</ApplicationVersion>
-<ApplicationDisplayVersion>0.8.0</ApplicationDisplayVersion>
+<ApplicationVersion>9</ApplicationVersion>
+<ApplicationDisplayVersion>0.9.0</ApplicationDisplayVersion>
 <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
 <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
 <AndroidPackageFormats Condition="'$(Configuration)'=='Debug'">apk</AndroidPackageFormats>
 <AndroidPackageFormats Condition="'$(Configuration)'=='Release'">aab</AndroidPackageFormats>
+<UseInterpreter>false</UseInterpreter>
 <RunAOTCompilation>false</RunAOTCompilation>
 <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
 <AndroidUseAssemblyStore>true</AndroidUseAssemblyStore>
@@ -27,4 +28,15 @@
 <EmbeddedResource Include="../Assets/Resources/Workshop.png" LogicalName="workshop.png"/>
 <EmbeddedResource Include="../Assets/Resources/Balance.json" LogicalName="balance.json"/>
 </ItemGroup>
+<PropertyGroup Condition="'$(PlayGamesId)' != ''">
+ <DefineConstants>$(DefineConstants);PLAY_GAMES</DefineConstants>
+</PropertyGroup>
+<ItemGroup Condition="'$(PlayGamesId)' != ''">
+ <PackageReference Include="Xamarin.GooglePlayServices.Games.V2" Version="122.1.0.2"/>
+ <AndroidResource Include="$(IntermediateOutputPath)play_games.xml" Link="Resources/values/play_games.xml" />
+</ItemGroup>
+<Target Name="WriteGamesId" BeforeTargets="PrepareForBuild" Condition="'$(PlayGamesId)' != ''">
+ <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(PlayGamesId)', '^[0-9]+$'))" Text="Invalid Play Games project number" />
+ <WriteLinesToFile File="$(IntermediateOutputPath)play_games.xml" Lines="&lt;resources&gt;&lt;string name='mergeit_games_id' translatable='false'&gt;$(PlayGamesId)&lt;/string&gt;&lt;/resources&gt;" Overwrite="true" />
+</Target>
 </Project>

@@ -18,4 +18,4 @@
 *.sln
 /*.csproj
 *.tmp
-
+*.p12

@@ -8,7 +8,9 @@ using System.IO;
 using System.Text.Json;
 using TechEmpire;
 [assembly:UsesPermission(Android.Manifest.Permission.Vibrate)]
+#if !PLAY_GAMES
 [assembly:Application(Label="MergeIT",Icon="@mipmap/mergeit",RoundIcon="@mipmap/mergeit")]
+#endif
 [Activity(Icon="@mipmap/mergeit",Label="MergeIT",MainLauncher=true,ScreenOrientation=ScreenOrientation.Portrait,Theme="@android:style/Theme.Material.NoActionBar",Exported=true)]
 public partial class MainActivity:Activity {
  Table table;
@@ -65,7 +67,7 @@ public class Table:View,TechEmpire.Surface,TechEmpire.SoftFocus {
  var store=new Saves(context.FilesDir.AbsolutePath,s=>JsonSerializer.Serialize(s,options),j=>JsonSerializer.Deserialize<State>(j,options));
  ui=new WorkshopUI(rules,store,()=>PerformHapticFeedback(FeedbackConstants.VirtualKey));
  var activity=(MainActivity)context;
- ui.Notifications=activity.NotificationOptions;ui.ApplyAlerts=activity.ApplyAlerts;ui.Privacy=activity.ShowPrivacy;
+ ui.Notifications=activity.NotificationOptions;ui.ApplyAlerts=activity.ApplyAlerts;ui.Privacy=activity.ShowPrivacy;ui.Cloud=activity.CloudMenu;
  sound=new WorkshopSound(Context);
  ui.Effect=sound.Play;
  ui.AudioChanged=()=>sound.Apply(ui.game.s);

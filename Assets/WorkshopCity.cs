@@ -13,7 +13,7 @@ public partial class Game {
  }
  public int EnergyInterval=>Math.Max(1,r.seconds-Power(3)*5);
  public int Cooldown=>Math.Max(1,r.cooldown-Power(2)*2);
- public int Coins(int recipe)=>BaseCoins(recipe)+Power(0)*2;
+ public int Coins(int recipe)=>BaseCoins(recipe)+Power(0)*2+Relics;
  public int Experience(int recipe)=>BaseXP(recipe)+Power(1);
  public int PlotPrice(int lot,int type){
  if(lot<0||lot>=8||type<0||type>=4)return -1;

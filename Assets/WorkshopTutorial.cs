@@ -91,7 +91,7 @@ public partial class WorkshopUI {
   if(page==3)settingsReturn=0;
  }
  void ResetView(){
-  Cancel();helpItem=selected=lot=-1;offset=target=cx=cy=0;zoom=.92f;station=albumFamily=page=0;
+  rewardTab=0;lastLevel=game.Level;Cancel();helpItem=selected=lot=-1;offset=target=cx=cy=0;zoom=.92f;station=albumFamily=page=0;
   choice=won=lit=wrongA=wrongB=-1;toastEnd=missUntil=until=builtUntil=construction=0;
   for(int i=0;i<8;i++){orderSlots[i]=i;readyBefore[i]=false;}
   SortOrders();
@@ -120,11 +120,13 @@ public partial class WorkshopUI {
  }
  public void Down(float a,float b){
   if(AlertsOpen){pressedAlert=AlertHit(a,b);return;}
+  if(celebrating||spinning)return;
   if(!Guiding){GameDown(a,b);return;}
   guideTouch=true;gx=fx=a;gy=fy=b;
  }
  public void Drag(float a,float b){
   if(AlertsOpen)return;
+  if(celebrating||spinning)return;
   if(!Guiding){GameDrag(a,b);return;}
   if(guideTouch){
    fx=a;fy=b;
@@ -133,10 +135,12 @@ public partial class WorkshopUI {
  }
  public void Up(float a,float b){
   if(AlertsOpen){AlertUp(a,b);return;}
+  if(spinning)return;
+  if(celebrating){if(clock-openAt>.75f)celebrating=false;return;}
   if(!Guiding){
    int prevPage=page,chapter=S.campus,done=S.done,prevStation=station,level=S.stationLevels[station];
    GameUp(a,b);
-   if(!Guiding&&S.tutorial==-2)CheckHint(prevPage,chapter,done,prevStation,level);
+   if(!Guiding&&!celebrating&&S.tutorial==-2)CheckHint(prevPage,chapter,done,prevStation,level);
    return;
   }
   if(!guideTouch)return;

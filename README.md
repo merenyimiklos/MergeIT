@@ -1,6 +1,20 @@
 # MergeIT · Tech Empire
 
-Magyar nyelvű, offline merge játék. A 0.8.0 változatban a garázsból nyolc fejezet alatt épül fel az Auróra informatikai központ. A Unity projekt és a külön .NET Android alkalmazás ugyanazt a C# játékszabályt, felületet, grafikát és induló adatokat használja.
+Magyar nyelvű, offline merge játék. A 0.9.0 változatban a garázsból nyolc fejezet alatt épül fel az Auróra informatikai központ. A Unity projekt és a külön .NET Android alkalmazás ugyanazt a C# játékszabályt, felületet, grafikát és induló adatokat használja.
+
+## Jutalmak
+
+A Kerék naponta egyszer ingyen pörgethető. A nyolc egyforma esélyű mező egyikének jutalmát már a pörgetés elején elmentjük. A napi váltás éjfélkor, a heti hétfőn történik UTC szerint.
+
+A **Heti és XP** lapon a gyártás, összevonás, rendelések és eseményfordulók számítanak. A szintjutalmakat a régebbi mentésekben összegyűjtött XP után is átveheted. Minden új ritkaság rendelésenként egy extra érmét ad. Ha mind a nyolc megvan, a következő ritkaság helyett öt gyémántot kapsz. A ládanyitást animáció kíséri.
+
+![Napi kerék](Wheel.png) ![Heti feladatok](Weekly.png)
+
+## Mentések átvitele Androidon
+
+A **Beállítások → Felhőmentés** menüből kézzel menthetsz helyi fájlba vagy a telefon fájlválasztójában elérhető tárhelyre, például Drive-ra. A `.mit` fájlt az alkalmazás mappáján kívül őrizd meg. Betöltéskor ellenőrizd a felkínált állást, majd hagyd jóvá a cserét. Az előző állás külön visszaállítható. A fájl ellenőrzőösszege a sérülés észlelésére szolgál.
+
+A Play Games mentés a tesztcsomagban nincs bekapcsolva. A külön Play Games Services projekthez engedélyezni kell a Saved Games funkciót, és a hu.mergeit.techempire csomaghoz a telepített alkalmazást aláíró tanúsítvány SHA-1 ujjlenyomatával kell Android-hitelesítő adatot társítani. A build parancshoz a `-p:PlayGamesId=<számszerű projektazonosító>` paramétert add meg. A mentés és betöltés itt is kézi. Teszteld két készüléken, engedélyezett tesztfiókkal a kiadás előtt.
 
 ## Állóképesség és napi műhelyládák
 
@@ -141,12 +155,16 @@ A Debug APK tesztaláírással frissíti a korábbi GitHub-kiadást. A kiadási 
 dotnet build Android -c Release -p:AndroidSdkDirectory=C:\Sdk -p:JavaSdkDirectory=C:\jdk
 ```
 
-A net10.0-android kimenetben a hu.mergeit.techempire.aab fájlt kell a megfelelő feltöltőkulccsal aláírni. A fejlesztői kulccsal automatikusan aláírt csomagot ne használd Play-kiadásra. A 0.8.0 célverziója API 36. A Play Console-ban a kiadás előtt még szükséges az adatvédelmi oldal, az adatbiztonsági és tartalmi nyilatkozatok, a korhatár és az áruházi adatlap ellenőrzése. A GitHub-tesztelők mentéseinek átviteléről az aláírásváltás előtt gondoskodni kell.
+A net10.0-android kimenetben a hu.mergeit.techempire.aab fájlt kell a megfelelő feltöltőkulccsal aláírni. A fejlesztői kulccsal automatikusan aláírt csomagot ne használd Play-kiadásra. A 0.9.0 célverziója API 36. A Play Console-ban a kiadás előtt még szükséges az adatvédelmi oldal, az adatbiztonsági és tartalmi nyilatkozatok, a korhatár és az áruházi adatlap ellenőrzése. A GitHub-tesztelők mentéseinek átviteléről az aláírásváltás előtt gondoskodni kell.
+
+A 0.9.0 aláírásához másold az aláíratlan fájlt a `Builds/MergeIT-0.9.0-unsigned.aab` útvonalra. A `Tools/Sign-MergeIT.cmd` a C:\jdk vagy a JAVA_HOME JDK-ját használja. Első futtatáskor új feltöltőkulcsot hoz létre a felhasználó .android mappájában (mergeit-upload.p12), később ezt használja. Már regisztrált feltöltőkulcs esetén csak a megfelelő kulccsal folytasd. A JDK közvetlenül kéri a jelszót. A kulcsot és a jelszót külön, biztonságosan őrizd meg. Sikeres ellenőrzés után a kimenet `Builds/MergeIT-0.9.0-play.aab`.
 
 ## Tesztállapot és határok
 
 Android 15 emulátoron ellenőriztem az értesítés engedélyezését, az újratöltött gép jelzését, a beállítás mentését, a kikapcsolást és a bronzláda jutalmát.
 
-2370 sikeres automatikus ellenőrzés, köztük mind a 16 forduló megoldása és a rajzolási kód futtatása. Pixel 5 API 31 x86_64 emulátoron ellenőriztem a 0.6.0 mentésének átvételét, az oktatást, a folytatást a 10. lépéstől az alkalmazás leállítása után, valamint a gyakorlás átugrását. A játék helyi fájlokból indul és offline használható. Az indítóképernyő a grafika, majd a konfiguráció és a mentés betöltését mutatja, lépésenként 400 ms szünettel.
+A 0.9.0-s APK-val Pixel 5 API 31 emulátoron sikerült a kerékpörgetés, a helyi export, az ellenőrzőösszeg független ellenőrzése és a visszatöltés. A visszatöltés előtti beállításokat a külön mentés megőrizte. Drive és Play Games fiókkal még nem történt próba.
 
-Az APK a .NET Android változat. A Unity-forrás helyi Editor DLL-ekkel lefordult. Unity futáspróba, fizikai telefonos teszt és Play-kiadás még nincs. Az APK-t eltávolítás nélkül telepítsd az előző GitHub-verzióra. A későbbi Play-kiadás külön aláírása miatt előtte mentésátvitelt kell tervezni.
+2705 sikeres automatikus ellenőrzés, köztük mind a 16 forduló megoldása és a rajzolási kód futtatása. Pixel 5 API 31 x86_64 emulátoron ellenőriztem a 0.6.0 mentésének átvételét, az oktatást, a folytatást a 10. lépéstől az alkalmazás leállítása után, valamint a gyakorlás átugrását. A játék helyi fájlokból indul és offline használható. Az indítóképernyő a grafika, majd a konfiguráció és a mentés betöltését mutatja, lépésenként 400 ms szünettel.
+
+Az APK a .NET Android változat. A Unity-forrás helyi Editor DLL-ekkel lefordult. Unity futáspróba, fizikai telefonos teszt és Play-kiadás még nincs. Az APK-t eltávolítás nélkül telepítsd az előző GitHub-verzióra. A későbbi Play-kiadás külön aláírása miatt eltávolítás előtt exportáld a mentést.

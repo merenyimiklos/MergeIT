@@ -385,6 +385,61 @@ Check(DateTimeOffset.FromUnixTimeSeconds(alerts.Single(x=>x.kind==10).time).DayO
 stamina.Tick(now+86400);
 Check(stamina.s.dayMade==0&&stamina.s.dayMerges==0&&stamina.s.crateTier==0&&!stamina.ClaimCrate(now+86400),"daily reset");
 Check(!stamina.Reminders(now+86400,3).Any(),"no stale reminders");
+var rewards=new Game(r,now);rewards.Tick(now);
+var rng=new Random(51);
+var slots=new System.Collections.Generic.HashSet<int>();
+for(int d=0;d<120;d++){
+ long today=now+86400L*d;
+ Check(rewards.Spin(today,rng)&&!rewards.Spin(today,rng),"one spin per day");
+ slots.Add(rewards.s.spinSlot);
+}
+Check(slots.Count==8&&rewards.Relics==8&&rewards.Coins(0)==58,"all sectors and relic collection");
+int diamonds=rewards.s.gems;
+Check(rewards.NewRare()==-1&&rewards.s.gems==diamonds+5,"full collection fallback");
+var levels=new Game(r,now);levels.Tick(now);
+Check(levels.Level==1&&levels.Due==0&&!levels.ClaimLevels(),"starting level");
+for(int level=2;level<=100;level++){
+ levels.s.xp=Game.Threshold(level)-1;
+ Check(levels.Level==level-1,"level boundary");
+ levels.s.xp++;Check(levels.Level==level,"level reached");
+}
+Check(levels.Due==99&&levels.ClaimLevels()&&levels.s.gold==4460&&levels.s.gems==90&&levels.s.reserve==495&&!levels.ClaimLevels(),"retroactive level loot once");
+var weekly=new Game(r,now);weekly.Tick(now);
+weekly.s.weekMade=weekly.s.weekMerges=weekly.s.weekOrders=70;
+for(int m=0;m<4;m++)weekly.s.festivals[m]=FestivalRun.Create(m,weekly.s.week,1);
+for(int i=0;i<4;i++)Check(weekly.ClaimWeekly(i,now)&&!weekly.ClaimWeekly(i,now),"weekly reward once");
+weekly.Tick(now+86400*7);
+Check(weekly.s.weekClaims==0&&weekly.Relics==1&&Enumerable.Range(0,4).All(i=>weekly.WeeklyValue(i)==0),"weekly reset preserves relics");
+var backupDir=Directory.CreateTempSubdirectory();
+try{
+ var store=new Saves(backupDir.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
+ store.Save(levels);
+ var bin=store.Export(rewards);
+ var next=store.Preview(r,bin,now);
+ Check(next.Relics==8&&next.s.spinDay==rewards.s.spinDay&&next.s.board.SequenceEqual(rewards.s.board),"backup round trip");
+ bool oversize=false;
+ try{store.Preview(r,new byte[Saves.Limit+1],now);}catch(InvalidDataException){oversize=true;}
+ Check(oversize,"oversize save rejected");
+ bin[bin.Length-1]^=1;bool refused=false;
+ try{store.Preview(r,bin,now);}catch(InvalidDataException){refused=true;}
+ Check(refused&&store.Load(g)&&g.Level==100,"damaged save rejected without overwrite");
+ store.Restore(levels,next);
+ Check(store.Load(g)&&g.Relics==8&&store.Previous(r,now).Level==100,"restore keeps previous game");
+ var live=new Game(r,WorkshopUI.Now);live.Tick(WorkshopUI.Now);live.s.tutorial=-1;
+ store.Save(live);var ui=new WorkshopUI(r,store,null);
+ var probe=new DrawingProbe();
+ void Press(float x,float y){ui.Down(x,y);ui.Up(x,y);}
+ Press(600,1201);Press(245,136);ui.Update(1);Press(354,975);ui.Draw(probe);
+ Check(!ui.game.SpinReady&&store.Load(g)&&!g.SpinReady,"spin saved before animation");
+ ui.Update(4.1f);ui.Draw(probe);ui.Update(8);
+ Press(428,138);ui.game.s.weekMerges=100;Press(550,479);ui.Update(8.7f);ui.Draw(probe);
+ Check(ui.game.WeeklyDone(1),"weekly claim UI");
+ ui.Update(12);Press(550,138);ui.game.s.rareMask=255;ui.Draw(probe);
+ Check(ui.game.Relics==8,"draw all relics");
+ Press(102,138);ui.game.s.dayMade=10;ui.game.s.dayMerges=10;Press(314,1050);
+ ui.Update(12.8f);ui.Draw(probe);Press(314,1050);
+ Check(ui.game.s.crateTier==1,"animated chest single claim");
+}finally{backupDir.Delete(true);}
 Console.WriteLine(count+" checks passed");
 
 class DrawingProbe:Surface {

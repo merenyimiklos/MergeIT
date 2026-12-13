@@ -34,7 +34,13 @@ public partial class WorkshopUI {
  "Beni plant das Stadtfinale!|Márton rettet alte Schul-PCs.|Áron plant eine Robotershow!|Nóra vernetzt die Praxen.").Split('|')[S.week%4];
  int Host=>new[]{20,18,22,19}[S.week%4];
  void CampaignTap(float a,float b){
- if(page==5&&b>=1020&&b<=1105&&a>=62&&a<=638){if(game.ClaimCrate(Now))Done(-1,"reward");return;}
+ if(page==5&&(rewardTab!=0||b<=175)){RewardAction(a,b);return;}
+ if(page==5&&b>=1027&&b<=1105&&a>=62&&a<=638){
+  int tier=game.Chest;
+  string loot="+"+game.ChestEnergy+" ⚡    +"+15*(tier+1)+" ●"+(tier==2?"    +2 ◆":"");
+  if(game.ClaimCrate(Now)){Done();Celebrate(L("Napi műhelyláda","Daily chest","Tageskiste"),loot,tier==0?0xffb378:tier==1?0xc0e6ff:gold,15);}
+  return;
+ }
  if(page==9){HubTap(a,b);return;}
  if(page==4||page==7||page==8){
  if(b>=94&&b<=165){page=a<239?8:a<461?4:7;return;}
@@ -51,7 +57,10 @@ public partial class WorkshopUI {
  var rows=page==7?eventRows:bonusRows;
  if(b<top||b>=top+rows.Length*120)return;
  int k=rows[(int)((b-top)/120)];
- if(game.Claim(k,Now))Done();
+ if(game.Claim(k,Now)){
+  Done();
+  if(k>=2&&k<=4)Celebrate(L("Heti láda","Weekly chest","Wochenkiste"),"+"+Game.Gold[k]+" ●    +"+Game.Gems[k]+" ◆",k==2?0xffb378:k==3?0xc0e6ff:gold,68);
+ }
  }
  }
  void CampaignDraw(){
@@ -69,7 +78,7 @@ public partial class WorkshopUI {
  Button(L("Eseménypályák","Event maps","Eventkarten"),65,932,570,78,mint);
  Button(L("Tovább építek","Back to campus","Weiterbauen"),65,1044,570,76,blue,white);
  }else{
- T(L("Jutalmak","Rewards","Prämien"),350,143,35,mint);
+ RewardHeader();if(rewardTab!=0){DrawExtra();return;}
  long secs=86400-Now%86400;
  T(L("Új nap","Next day","Neuer Tag")+"    "+(secs/3600)+" h  "+(secs%3600/60)+" min",350,219,22,light);
  DrawCrate();
