@@ -25,10 +25,10 @@ public partial class Saves {
   var json=data.Substring(pos+1);
   if(Digest(Encoding.UTF8.GetBytes(json))!=data.Substring(Header.Length,44))throw new InvalidDataException();
   State s=decode(json);var g=new Game(rules,now);
-  if(s==null||s.version!=6||!g.Valid(s)||s.xp<0||s.rareMask<0||s.rareMask>255||s.spinSlot<0||s.spinSlot>=8||
+  if(s==null||(s.version!=6&&s.version!=7)||!g.Valid(s)||s.xp<0||s.rareMask<0||s.rareMask>255||s.spinSlot<0||s.spinSlot>=8||
      s.reserve<0||s.crateTier<0||s.crateTier>3||s.paidLevel<0||s.paidLevel>100||s.weekClaims<0||s.weekClaims>15)
    throw new InvalidDataException();
-  g.s=s;g.SyncWorkshop();g.Tick(now);return g;
+  g.s=s;if(s.version<7)g.InitEvolution();g.SyncWorkshop();g.Tick(now);return g;
  }
  public bool HasPrevious=>File.Exists(path+".previous");
  public Game Previous(Rules rules,long now)=>Preview(rules,File.ReadAllBytes(path+".previous"),now);

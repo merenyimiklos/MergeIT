@@ -56,7 +56,7 @@ public partial class WorkshopUI {
  }else helpItem=-1;
  return;}
  int from=down;bool moved=dragging;Cancel();
- if(moved){int j=Hit(a,b);bool merged=j>=0&&Game.Pair(S.board[from],S.board[j]);if(game.Move(from,j))Done(j,merged?"merge":"tap");return;}
+ if(moved){int j=Hit(a,b);bool merged=j>=0&&Game.Pair(S.board[from],S.board[j]);if(game.Move(from,j)){Done(j,merged?"merge":"tap");if(merged)AfterMerge(j);}return;}
  if(Math.Abs(a-startX)+Math.Abs(b-startY)>30)return;
  if(page==0&&helpItem>=0&&b<1174){
  if(helpItem==0&&b>=340&&b<610&&a>=55&&a<=645){
@@ -80,7 +80,7 @@ public partial class WorkshopUI {
  }
  if(page==3){SettingsTap(a,b);return;}
  if(b>=1104&&b<=1164){
- if(a<160){page=11;return;}
+ if(a<160){evolutionHelp=false;page=11;return;}
  if(game.CrateReady&&game.undo<0&&a>=160&&(selected<0||!Catalog.Item(S.board[selected]))){rewardTab=0;page=5;return;}
  if(game.undo>=0&&a>=420){game.Undo();Done();return;}
  if(selected>=0&&Catalog.Item(S.board[selected])){
@@ -90,7 +90,7 @@ public partial class WorkshopUI {
  int i=Hit(a,b);if(i<0)return;
  if(i>=S.open){Info(L("Megrendeléssel nyitható.","Deliver to unlock.","Auftrag schaltet frei."));return;}
  int v=S.board[i];selected=v==0?-1:i;
- if(v>=13&&v<=20){station=v-13;int j=game.Produce(i,Now);if(j>=0)Done(j,"produce");else Info(game.Empty()<0?Full():S.energy<R.cost?StaminaHelp():L("Újratöltés…","Recharging…","Lädt…"));}
+ if(v>=13&&v<=20){station=v-13;int oldLevel=S.stationLevels[station],j=game.Produce(i,Now);if(j>=0)AfterMake(station,j,oldLevel);else Info(game.Empty()<0?Full():S.energy<R.cost?StaminaHelp():L("Újratöltés…","Recharging…","Lädt…"));}
  }
  string Full()=>L("Megtelt a tábla. Vonj össze két tárgyat!","Board full. Merge a pair!","Feld voll. Verbinde zwei Teile!");
  int Grid(float a,float b)=>a<30||a>=670||b<310||b>=790?-1:(int)((b-310)/160)*4+(int)((a-30)/160);
@@ -115,7 +115,7 @@ public partial class WorkshopUI {
  if(game.SpinReady||game.Due>0||Enumerable.Range(0,4).Any(game.WeeklyReady)||game.CrateReady||!game.Claimed(0)||!game.Claimed(1)&&S.dayCount>=3)B(657,1170,15,15,gold,8);
  if(clock<toastEnd||failed){float ty=page==4?825:page==8?770:page==11?104:page>=9?870:1010;B(30,ty,640,68,ink);T(failed?L("Mentési hiba","Save failed","Speicherfehler"):toast,350,ty+34,24,gold);}
  if(page==0&&helpItem>=0)DrawHelp();
- if(dragging&&down>=0)ItemArt(S.board[down],x,y-30,122);
+ if(dragging&&down>=0){ItemArt(S.board[down],x,y-30,122);Stamp(S.quality[down],x+47,y-77);}
  }
  void Board(){
  Orders();
@@ -129,14 +129,25 @@ public partial class WorkshopUI {
  if(i>=S.open){T("+"+(i-S.open+1),a+c/2,b+c/2,22,light);continue;}
  if(v==0||dragging&&down==i)continue;
  float z=c*.86f;if(i==flash&&clock<until)z+=18*(float)Math.Sin((until-clock)*8);
- ItemArt(v,a+c/2,b+c/2,z);
- if(v>=13&&v<=20){int g=v-13;B(a+7,b+c-31,c-14,26,ink,10);T(S.stock[g]>0?"× "+S.stock[g]:Math.Max(0,S.ready[g]-Now)+" s",a+c/2,b+c-18,18,mint);}
+ if(v>=13&&v<=20){
+  int machine=v-13,lv=S.stationLevels[machine];
+  MachineArt(machine,a+c/2,b+c*.425f,z*.86f);
+  B(a+4,b+4,29,25,ink,9);T(""+lv,a+18,b+16,16,Accent(lv));
+  B(a+10,b+c-10,c-20,6,blue,3);
+  B(a+10,b+c-10,(c-20)*(lv==12?1f:(float)S.machineXP[machine]/Game.RequiredXP(lv)),6,Accent(lv),3);
+ }else{
+  ItemArt(v,a+c/2,b+c/2,z);Stamp(S.quality[i],a+c-18,b+18);
+ }
+ if(v>=13&&v<=20){int g=v-13;B(a+7,b+c-34,c-14,23,ink,10);T(S.stock[g]>0?"× "+S.stock[g]:Math.Max(0,S.ready[g]-Now)+" s",a+c/2,b+c-23,17,mint);}
  else{B(a+5,b+c-29,25,24,ink,10);T(""+Catalog.Tier(v),a+17,b+c-17,16,white);}
  }
+ DrawBurst();
  Button(L("Gépek","Machines","Geräte"),16,1106,141,54,mint);
  if(game.undo>=0)Button(L("Visszavonás","Undo","Rückgängig"),420,1106,255,54,gold);
  else if(selected>=0&&Catalog.Item(S.board[selected])){
-  T(Name(S.board[selected]),297,1134,18);
+  int q=S.quality[selected];
+  T(Name(S.board[selected]),293,q==0?1134:1120,17);
+  if(q>0)T(qualityNames[S.language][q]+"  +"+Game.Premium(q)+"%",293,1146,17,colors[q]);
   Button(L("Elrak","Store","Lagern"),426,1106,118,54,mint);
   Button(L("Elad","Sell","Verkauf"),553,1106,125,54,gold);
  }else if(game.CrateReady)Button(L("Kinyitható láda","Open chest","Kiste öffnen")+"   +"+game.ChestEnergy+" ⚡   ›",172,1106,508,54,gold);
@@ -149,7 +160,7 @@ public partial class WorkshopUI {
  if(page==2){Album();return;}
  for(int i=0;i<S.bag.Length;i++){
  float a=30+i%4*160,b=310+i/4*160;B(a+5,b+5,150,150,blue);
- if(S.bag[i]>0)ItemArt(S.bag[i],a+80,b+80,126);}
+ if(S.bag[i]>0){ItemArt(S.bag[i],a+80,b+80,126);Stamp(S.storedQuality[i],a+130,b+27);}}
  T(L("Érintsd meg a tárgyat a kivételhez.","Tap an item to retrieve it.","Antippen, um ein Teil zu holen."),350,855,23,light);
  }
 }

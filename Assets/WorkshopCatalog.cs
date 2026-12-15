@@ -100,9 +100,9 @@ public partial class Game {
  }
  public int Capacity(int g)=>r.charges+2*(s.stationLevels[g]-1);
  public bool ImproveStation(int g){
-  if(!Unlocked(g)||s.stationLevels[g]>=5)return false;
-  int cost=80*s.stationLevels[g];if(s.gold<cost)return false;
-  undo=-1;s.gold-=cost;s.stationLevels[g]++;return true;
+  if(!Unlocked(g)||s.stationLevels[g]>=MaxStation)return false;
+  int cost=UpgradePrice(g);if(s.gold<cost)return false;
+  undo=-1;s.gold-=cost;Promote(g);return true;
  }
  public int Make(int g,long now){
   if(!Unlocked(g)||!Available(Catalog.Outputs[g][s.output[g]]))return -1;
@@ -110,9 +110,10 @@ public partial class Game {
   if(slot<0||s.energy<r.cost||s.stock[g]<=0)return -1;
   undo=-1;if(s.energy>=r.capacity)s.tick=now;s.energy-=r.cost;s.dayMade++;s.weekMade++;
   int family=Catalog.Outputs[g][s.output[g]];
-  int cap=Capacity(g);
-  int tier=s.stationLevels[g]>1&&(cap-s.stock[g]+1)%4==0?Math.Min(3,s.stationLevels[g]-1):1;
-  if(--s.stock[g]==0)s.ready[g]=now+Math.Max(1,Cooldown-3*(s.stationLevels[g]-1));
+  int tier=NextTier(g),level=s.stationLevels[g];
+  s.quality[slot]=Grade(qualityRoll.Next(10000));
+  if(level<MaxStation&&++s.machineXP[g]>=RequiredXP(level))Promote(g);
+  if(--s.stock[g]==0)s.ready[g]=now+Recharge(g);
   s.board[slot]=Catalog.ID(family,tier);Discover(s.board[slot]);return slot;
  }
  public bool Found(int id)=>(s.discovered[Catalog.Family(id)]&(1<<(Catalog.Tier(id)-1)))!=0;

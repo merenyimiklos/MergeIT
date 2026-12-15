@@ -1,6 +1,6 @@
 # MergeIT · Tech Empire
 
-Magyar nyelvű merge játék. A 0.9.2 változatban a garázsból nyolc fejezet alatt épül fel az Auróra informatikai központ. A Unity projekt és a külön .NET Android alkalmazás ugyanazt a C# játékszabályt, felületet, grafikát és induló adatokat használja.
+Magyar nyelvű merge játék. A 0.10.0 változatban a garázsból nyolc fejezet alatt épül fel az Auróra informatikai központ. A Unity projekt és a külön .NET Android alkalmazás ugyanazt a C# játékszabályt, felületet, grafikát és induló adatokat használja.
 
 ## Induláskori frissítés az Android-kiadásban
 
@@ -60,7 +60,15 @@ Koppintással kijelölhetsz egy tárgyat. A türkiz mezők az összevonható pá
 |---|---|
 | ![Gépek](Generators.png) | ![Hang](Settings.png) |
 
-A **Műhely → Gépek** menüben válassz generátort és tárgycsaládot, majd koppints a Gyártás gombra vagy a táblán lévő gépre. Egy gyártás egy energiát használ. A nyolc állomás külön kapacitással és töltési idővel működik. A fejlesztés az ötödik gépszintig növeli a kapacitást és rövidíti a töltést. A hármas gépszinttől minden negyedik gyártás magasabb szintű darabot ad.
+A **Műhely → Gépek** menüben válassz generátort és tárgycsaládot, majd koppints a Gyártás gombra vagy a táblán lévő gépre. Egy gyártás egy energiát használ. A nyolc állomás külön kapacitással és töltési idővel működik. A 0.10.0-tól minden sikeres gyártás 1 gép-XP-t ad a 12. szintig. A következő szinthez az aktuális szint 12-szerese kell. Minden szint két töltetet ad és három másodperccel rövidíti az újratöltést, minimum egy másodpercig. Az XP csökkenti az azonnali fejlesztés árát. A tervrajz bármely feloldott gépet egy szinttel fejleszt. A 2. gépszinttől magasabb szintű alkatrészek is készülnek. A gyártás előtt látható a következő tárgy szintje, a maximum a 12. gépszinten 7.
+
+### Minőség és kombók
+
+A minőség független a tárgy szintjétől. A gyártási esélyek normál 79,75%, kiváló 15%, ritka 4%, epikus 1%, legendás 0,2%, mitikus 0,04%, kozmikus 0,01%. A csillagos darabok 10, 25, 50, 100, 150 vagy 200 százalékkal többet érnek. A rendelés az összetevők átlagos százalékos bónuszát fizeti ki, felfelé kerekítve. Összevonáskor a jobb minőség öröklődik, két azonos csillag eggyel magasabb minőséget ad a kozmikus fokozatig.
+
+A **Gépek → Kombó** megmutatja a következő célokat. A műhelybeli összevonások száma szünet után is megmarad. A 3., 5., 10., 15., 20. és 30. lépés jutalma rendre 5 érme, 2 és 10 energia, a létrehozott tárgy normál másolata, kombóláda, végül egy tervrajz. Ha minden gép maximális szintű, a tervrajz helyett 5 kristály jár. A sorozat újraindul.
+
+A 7-es mentési formátum a régi helyi állásokat és a 6-os exportokat beolvassa. Visszaváltás előtt tartsd meg a korábbi exportot, mert a régi alkalmazás nem ismeri az új mezőket.
 
 A **Központ → Történet** építkezései nyitják meg a gépeket. Az Albumban csak a feloldott családok láthatók. A vevők minden kért tárgyát elő tudod állítani a már megnyitott gépekkel. A korábbi mentésből megmaradnak a tárgyak és a gépfejlesztések. A még zárolt gépek a saját fejezetükben térnek vissza. Ha nincs szabad mező, a Gépek menüből gyárthatsz, és később helyezheted el a gépet.
 
@@ -163,7 +171,7 @@ dotnet build Android -c Release -p:AndroidSdkDirectory=C:\Sdk -p:JavaSdkDirector
 
 A net10.0-android kimenetben a hu.mergeit.techempire.aab fájlt kell a megfelelő feltöltőkulccsal aláírni. A fejlesztői kulccsal automatikusan aláírt csomagot ne használd Play-kiadásra. A 0.9.0 célverziója API 36. A Play Console-ban a kiadás előtt még szükséges az adatvédelmi oldal, az adatbiztonsági és tartalmi nyilatkozatok, a korhatár és az áruházi adatlap ellenőrzése. A GitHub-tesztelők mentéseinek átviteléről az aláírásváltás előtt gondoskodni kell.
 
-A 0.9.2 aláírásához másold az aláíratlan fájlt a `Builds/MergeIT-0.9.2-unsigned.aab` útvonalra. A `Tools/Sign-MergeIT.cmd` a C:\jdk vagy a JAVA_HOME JDK-ját használja. A már regisztrált mergeit-upload.p12 fájlt keresi a felhasználó .android mappájában. A JDK közvetlenül kéri a jelszót. A kulcsot és a jelszót külön, biztonságosan őrizd meg. Sikeres ellenőrzés után a kimenet `Builds/MergeIT-0.9.2-play.aab`.
+A 0.10.0 aláírásához másold az aláíratlan fájlt a `Builds/MergeIT-0.10.0-unsigned.aab` útvonalra. A `Tools/Sign-MergeIT.cmd` a C:\jdk vagy a JAVA_HOME JDK-ját használja. A már regisztrált mergeit-upload.p12 fájlt keresi a felhasználó .android mappájában. A JDK közvetlenül kéri a jelszót. A kulcsot és a jelszót külön, biztonságosan őrizd meg. Sikeres ellenőrzés után a kimenet `Builds/MergeIT-0.10.0-play.aab`.
 
 ## Tesztállapot és határok
 
@@ -171,7 +179,7 @@ Android 15 emulátoron ellenőriztem az értesítés engedélyezését, az újra
 
 A 0.9.0-s APK-val Pixel 5 API 31 emulátoron sikerült a kerékpörgetés, a helyi export, az ellenőrzőösszeg független ellenőrzése és a visszatöltés. A visszatöltés előtti beállításokat a külön mentés megőrizte. Drive és Play Games fiókkal még nem történt próba.
 
-2722 sikeres automatikus ellenőrzés, köztük mind a 16 forduló megoldása és a rajzolási kód futtatása. Pixel 5 API 31 x86_64 emulátoron ellenőriztem a 0.6.0 mentésének átvételét, az oktatást, a folytatást a 10. lépéstől az alkalmazás leállítása után, valamint a gyakorlás átugrását. A játék helyi fájlokból indul és offline használható. Az indítóképernyő a grafika, majd a konfiguráció és a mentés betöltését mutatja, lépésenként 400 ms szünettel.
+2755 sikeres automatikus ellenőrzés, köztük mind a 16 forduló megoldása és a rajzolási kód futtatása. Pixel 5 API 31 x86_64 emulátoron ellenőriztem a 0.6.0 mentésének átvételét, az oktatást, a folytatást a 10. lépéstől az alkalmazás leállítása után, valamint a gyakorlás átugrását. A játék helyi fájlokból indul és offline használható. Az indítóképernyő a grafika, majd a konfiguráció és a mentés betöltését mutatja, lépésenként 400 ms szünettel.
 
 Az APK a .NET Android változat. A Unity-forrás helyi Editor DLL-ekkel lefordult. Unity futáspróba, fizikai telefonos teszt és Play-kiadás még nincs. Az APK-t eltávolítás nélkül telepítsd az előző GitHub-verzióra. A későbbi Play-kiadás külön aláírása miatt eltávolítás előtt exportáld a mentést.
 
@@ -180,7 +188,7 @@ Az APK a .NET Android változat. A Unity-forrás helyi Editor DLL-ekkel lefordul
 A [MergeIT Play Alpha](https://github.com/merenyimiklos/MergeIT/actions/workflows/play-alpha.yml) munkafolyamat a main ágról indítható. Csak az Alpha tesztcsatornát kezeli. Az aláírókulcs és a jelszó a helyi gépen marad. A GitHub OIDC és a Google Workload Identity Federation rövid ideig érvényes hozzáférést biztosít a kiadási feladatnak. A szolgáltatásfiók a fejlesztői fióktól további jogosultságokat örököl, ezért a workflow módosítását kezeld kiemelt figyelemmel.
 
 1. Emeld az ApplicationVersion értékét az Android/MergeIT.csproj fájlban. A Play minden új feltöltéshez új verziókódot vár. Frissítsd az ApplicationDisplayVersion értékét és a Play/notes/whatsnew-hu-HU kiadási jegyzetet. A változtatásokat küldd a main ágra.
-2. Fordíts helyben vagy indítsd a **build** módot. A letöltött aláíratlan fájlt mentsd Builds/MergeIT-VERZIÓ-unsigned.aab néven. Használd a kijelzett verziót, például 0.9.2. A fájl sose legyen a fejlesztői kulccsal automatikusan aláírt változat.
+2. Fordíts helyben vagy indítsd a **build** módot. A letöltött aláíratlan fájlt mentsd Builds/MergeIT-VERZIÓ-unsigned.aab néven. Használd a kijelzett verziót, például 0.10.0. A fájl sose legyen a fejlesztői kulccsal automatikusan aláírt változat.
 3. Futtasd a Tools/Sign-MergeIT.cmd fájlt a már regisztrált MergeIT kulccsal. A kulcs elvesztése esetén a Play Console-ban kérj feltöltőkulcs-visszaállítást.
 4. Indítsd el a Tools/Play-Alpha.cmd fájlt, vagy húzd rá a helyileg aláírt AAB-t. A programhoz Python 3, JDK, .NET Android SDK és a repóhoz írási joggal bejelentkezett GitHub CLI szükséges. A fájl egy nem publikált GitHub Release-piszkozatba kerül. Ezt a piszkozatot hagyd nem nyilvánosan.
 5. Az **1 / check** a korábban előkészített csomagot összeveti a Play könyvtárával, a tesztcsatorna módosítása nélkül. A **2 / draft** új Play-piszkozatot hoz létre, amelyet a Console-ban kell befejezni. A **3 / completed** közvetlenül a zárt tesztre küldi az új csomagot. Ez Google-felülvizsgálatot indíthat. Ugyanazzal a kóddal ne indítsd mindkét feltöltést. Az indításkor megjelenő GitHub-hivatkozáson ellenőrizd az eredményt.

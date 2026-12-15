@@ -53,8 +53,9 @@ public partial class Game {
  public bool Deliver(int customer,long now){
  var ids=Match(customer);if(ids.Any(x=>x<0))return false;
  Calendar(now);undo=-1;
- foreach(int i in ids)s.board[i]=0;
- int n=Job(customer);s.gold+=Coins(n);s.xp+=Experience(n);
+ int n=Job(customer);s.gold+=OrderValue(n,ids);
+ foreach(int i in ids){s.board[i]=0;s.quality[i]=0;}
+ s.xp+=Experience(n);
  var choices=Enumerable.Range(0,RecipeCount).Where(i=>!s.active.Contains(i)&&Eligible(i)).ToArray();
  int newest=StationAt(s.campus);
  var intro=choices.Where(i=>Catalog.Source(recipes[i][0])==newest&&Catalog.Tier(recipes[i][0])==1).ToArray();

@@ -27,12 +27,12 @@ public partial class WorkshopUI {
    T(tier.ToString(),a+size*.29f,b+size*.27f,Math.Max(12,size*.21f),tier>=7?gold:mint);}
  }
  void StationView(){
-  T(L("Generátorok","Generators","Generatoren"),350,138,35,mint);
+  if(evolutionHelp){EvolutionHelp();return;}
   for(int k=0;k<=S.campus;k++){
    int i=game.StationAt(k);
    float x=20+(k%2)*333,y=185+(k/2)*83;
    B(x,y,324,74,i==station?mint:blue);
-   I(97+i,x+41,y+37,69);T(Catalog.StationNames[S.language][i],x+192,y+36,21,i==station?ink:white);
+   MachineArt(i,x+41,y+37,69);T(Catalog.StationNames[S.language][i],x+192,y+36,21,i==station?ink:white);
   }
   if(S.campus<7){
    int next=S.campus+1;
@@ -46,7 +46,7 @@ public partial class WorkshopUI {
    T(L("Központ  ›  Történet  ›  Építés","Campus  ›  Story  ›  Build","Campus  ›  Story  ›  Bauen"),350,470,21,light);
   }
   int level=S.stationLevels[station];
-  T(Catalog.StationNames[S.language][station]+"   "+level+"/5",350,565,32,gold);
+  MachinePanel(level);
   var families=Catalog.Outputs[station];
   for(int i=0;i<families.Length;i++){
    if(!game.Available(families[i]))continue;
@@ -57,23 +57,27 @@ public partial class WorkshopUI {
   }
   string stock=S.stock[station]>0?S.stock[station]+"/"+game.Capacity(station):Math.Max(0,S.ready[station]-Now)+" s";
   Button(L("Gyártás","Produce","Erzeugen")+"   −"+R.cost+"  ⚡    "+stock,30,843,640,85,mint);
-  if(level<5)Button(L("Fejlesztés","Upgrade","Ausbau")+"    "+level*80+" ●",30,947,640,73,gold);
+
   if(station>=1&&Array.IndexOf(S.board,13+station)<0)
    Button(L("Táblára helyezés","Place on board","Aufstellen"),30,1048,305,78,blue,white);
   Button(L("Vissza a táblára","Back to board","Zum Spielfeld"),347,1048,322,78,blue,white);
  }
  void StationTap(float a,float b){
+  if(evolutionHelp){if(b>=1054&&b<=1129)evolutionHelp=false;return;}
+  if(b>=106&&b<=164&&a>=390){evolutionHelp=true;return;}
   if(b>=185&&b<517){int k=(int)((b-185)/83)*2+(a>=350?1:0);if(k<=S.campus)station=game.StationAt(k);else if(k==S.campus+1)page=4;return;}
   if(b>=619&&b<813){
    int k=(int)((b-619)/97)*2+(a>=350?1:0);
    if(k<Catalog.Outputs[station].Length&&game.Available(Catalog.Outputs[station][k])){S.output[station]=k;if(!Guiding)Save();}return;
   }
   if(b>=843&&b<=928){
-   int slot=game.Make(station,Now);
-   if(slot>=0){Done(slot,"produce");Info(Name(S.board[slot]));}
+   int oldLevel=S.stationLevels[station],slot=game.Make(station,Now);
+   if(slot>=0)AfterMake(station,slot,oldLevel);
    else Info(game.Empty()<0?Full():S.energy<R.cost?StaminaHelp():L("Újratöltés…","Recharging…","Lädt…"));
-  }else if(b>=947&&b<=1020&&S.stationLevels[station]<5){
-   if(game.ImproveStation(station)){Done(-1,"reward");}
+  }else if(b>=947&&b<=1020&&S.stationLevels[station]<Game.MaxStation){
+   bool plan=a>=364;
+   if(plan&&S.blueprints==0){evolutionHelp=true;return;}
+   if(plan?game.UsePlan(station):game.ImproveStation(station)){Done();LevelEffect(station);}
    else Info(L("Nincs elég érme.","Not enough coins.","Nicht genug Münzen."));
   }else if(b>=1048&&b<=1126){
    if(a<335&&station>=1&&Array.IndexOf(S.board,13+station)<0){if(game.PlaceStation(station))Done();else Info(Full());}

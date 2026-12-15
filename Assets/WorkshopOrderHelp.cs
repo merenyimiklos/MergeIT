@@ -12,9 +12,9 @@ public partial class WorkshopUI {
  if(y>=95&&y<171&&local>=93&&column>=0&&column<needs.Length){
  customer=index;helpItem=needs[column];return;
  }
- int recipe=game.Job(index);
+ int recipe=game.Job(index),before=S.gold;
  if(game.Deliver(index,Now)){
- helpItem=-1;Done(-1,"reward");Info(people[index]+"   +"+game.Coins(recipe)+" ●   +"+game.Experience(recipe)+" XP");
+ helpItem=-1;Done(-1,"reward");Info(people[index]+"   +"+(S.gold-before)+" ●   +"+game.Experience(recipe)+" XP");
  }else{
  customer=index;helpItem=0;
  }

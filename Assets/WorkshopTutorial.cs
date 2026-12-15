@@ -33,7 +33,7 @@ public partial class WorkshopUI {
    new Step(0,17,1107,138,50,"tap","A gépeknél választhatod ki, mit gyártsanak. Nyisd meg a Gépek menüt!","Choose what each machine produces. Open Machines.","Unter Geräte wählst du die Produkte. Öffne das Menü."),
    new Step(11,353,621,309,80,"tap","A doboz routert is tud készíteni. Válaszd ki a routert! A táblán is ezt fogja adni.","Select Router. The kit will also make routers when tapped on the board.","Wähle Router. Die Kiste gibt dann auch auf dem Spielfeld Router aus."),
    new Step(11,33,845,634,80,"produce","Koppints a Gyártás gombra! Ha elfogynak a töltetek, a gép rövid pihenő után újra működik.","Tap Produce. When charges run out, the machine takes a short break to refill.","Tippe auf Erzeugen. Ist der Vorrat leer, lädt das Gerät nach einer kurzen Pause auf."),
-   new Step(11,31,946,638,77,"read","A fejlesztés növeli a kapacitást. A harmadik gépszinttől néha jobb alkatrészt is kapsz.","Upgrades add capacity. From level three, some parts start at a higher tier.","Ausbau erhöht den Vorrat. Ab Stufe drei gibt es manchmal bessere Teile."),
+   new Step(11,31,946,638,77,"read","Gyártással gép-XP-t kapsz. Érmével vagy tervrajzzal azonnal szintet léphetsz.","Craft for machine XP. Level up instantly with coins or a blueprint.","Produktion gibt Geräte-XP. Münzen oder Baupläne bringen sofort eine Stufe."),
    new Step(11,418,1175,121,53,"tap","Nyisd meg az Albumot! Itt gyűlnek az eddig felfedezett tárgyaid.","Open Album to see what you've discovered.","Öffne das Album für deine Entdeckungen."),
    new Step(2,581,283,82,71,"tap","Minden családnak tíz szintje van. A kérdőjel még ismeretlen tárgyat jelöl. Lapozz jobbra!","Each family has ten tiers. A question mark hides an undiscovered item. Tap the right arrow.","Jede Sammlung hat zehn Stufen. Fragezeichen verbergen neue Teile. Tippe rechts."),
    new Step(2,550,1175,121,53,"tap","Az új gyűjteményeket a történet nyitja meg. Előbb nézzük meg a Jutalom fület!","Story chapters unlock more collections. Open Rewards first.","Die Story öffnet mehr Sammlungen. Öffne zuerst die Prämien."),
@@ -91,6 +91,7 @@ public partial class WorkshopUI {
   if(page==3)settingsReturn=0;
  }
  void ResetView(){
+  evolutionHelp=false;burstText=null;
   rewardTab=0;lastLevel=game.Level;Cancel();helpItem=selected=lot=-1;offset=target=cx=cy=0;zoom=.92f;station=albumFamily=page=0;
   choice=won=lit=wrongA=wrongB=-1;toastEnd=missUntil=until=builtUntil=construction=0;
   for(int i=0;i<8;i++){orderSlots[i]=i;readyBefore[i]=false;}
@@ -194,9 +195,9 @@ public partial class WorkshopUI {
    Hint(11+S.done/5,16,92,668,126,"Új rendelési szint: "+tier+". A tárgyikonon megnézheted, mennyi alapdarab kell hozzá.",
     "Orders can now reach tier "+tier+". Tap an item for its recipe.","Aufträge bis Stufe "+tier+" sind möglich. Tippe auf ein Teil für sein Rezept.");
   }else if(page==11&&previous==11&&station==oldStation&&S.stationLevels[station]>level){
-   Hint(20,25,836,650,94,"Több töltet, rövidebb pihenő! A harmadik szinttől minden negyedik gyártás jobb tárgyat ad.",
-    "More charges and faster refills! From level three every fourth item is better.",
-    "Mehr Vorrat und kürzere Pausen! Ab Stufe drei wird jedes vierte Teil besser.");
+   Hint(20,25,836,650,94,"Több töltet, rövidebb pihenő! A gépnél látod a következő tárgy szintjét.",
+    "More charges and faster refills! Check the next tier on the machine.",
+    "Mehr Vorrat und kürzere Pausen! Das Gerät zeigt die nächste Stufe an.");
   }else if(page==0&&game.Empty()<0){
    Hint(23,282,1174,128,56,"Megtelt a tábla. Vond össze a párokat, vagy jelölj ki egy tárgyat, és tedd a raktárba!",
     "Board full. Merge pairs or select an item and store it.","Feld voll. Verbinde Paare oder lagere Teile ein.");

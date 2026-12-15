@@ -68,7 +68,7 @@ try{
  var old=new Game(r,now);old.s.version=1;Array.Clear(old.s.board,21,6);old.s.board[6]=14;Array.Resize(ref old.s.stock,2);Array.Resize(ref old.s.ready,2);old.s.jobs=null;old.s.active=null;old.s.done=7;old.s.gold=844;
  File.WriteAllText(Path.Combine(folder.FullName,"workshop.json"),JsonSerializer.Serialize(old.s,o));
  var store=new Saves(folder.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
- Check(store.Load(g)&&g.s.version==6&&g.s.gold==844&&g.Job(0)==0,"v1 migration");
+ Check(store.Load(g)&&g.s.version==7&&g.s.gold==844&&g.Job(0)==0,"v1 migration");
  store.Save(g);var ui=new WorkshopUI(r,store,null);ui.Down(160,1145);ui.Up(160,1145);
  ui.Down(585,155);ui.Drag(100,155);ui.Up(100,155);
  Check(ui.game.s.done==7,"swipe does not deliver");
@@ -84,7 +84,7 @@ try{
  var previous=new Game(r,now);previous.s.version=2;Array.Clear(previous.s.board,21,6);previous.s.board[6]=14;Array.Resize(ref previous.s.stock,2);Array.Resize(ref previous.s.ready,2);previous.s.plots=null;previous.s.campus=3;previous.s.gold=480;
  File.WriteAllText(Path.Combine(cityDir.FullName,"workshop.json"),JsonSerializer.Serialize(previous.s,o));
  var ui=new WorkshopUI(r,store,null);ui.Down(160,1145);ui.Up(160,1145);
- Check(ui.game.s.version==6&&ui.game.s.plots.Length==8&&ui.game.s.campus==3&&ui.game.s.gold==480,"v2 migration");
+ Check(ui.game.s.version==7&&ui.game.s.plots.Length==8&&ui.game.s.campus==3&&ui.game.s.gold==480,"v2 migration");
  void Tap(float x,float y){ui.Down(x,y);ui.Up(x,y);}
  Tap(211,1200);ui.Down(345,521);ui.Drag(451,590);ui.Up(451,590);
  Check(ui.MapX<0&&ui.MapY<0&&ui.SelectedPlot==-1&&ui.game.s.gold==480,"pan without purchase");
@@ -136,7 +136,7 @@ try{
  var store=new Saves(eventDir.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
  g=new Game(r,now);g.Tick(now);g.s.version=3;Array.Clear(g.s.board,21,6);g.s.board[6]=14;Array.Resize(ref g.s.stock,2);Array.Resize(ref g.s.ready,2);g.s.festivals=null;g.s.plots[2]=6;g.s.weekCount=4;
  File.WriteAllText(Path.Combine(eventDir.FullName,"workshop.json"),JsonSerializer.Serialize(g.s,o));
- Check(store.Load(g)&&g.s.version==6&&g.s.plots[2]==6&&g.s.weekCount==4&&Game.ValidEvents(g.s.festivals),"v3 festival migration");
+ Check(store.Load(g)&&g.s.version==7&&g.s.plots[2]==6&&g.s.weekCount==4&&Game.ValidEvents(g.s.festivals),"v3 festival migration");
  var originalBoard=(int[])g.s.board.Clone();
  for(int m=0;m<4;m++){
  for(int k=0;k<4;k++){
@@ -264,7 +264,7 @@ try{
  old.s.bag[0]=Catalog.ID(18,6);old.s.active=new[]{0,1,7,3,6,2,8,4};
  store.Save(old);
  var updated=new Game(r,now);
- Check(store.Load(updated)&&updated.s.version==6&&updated.s.output[0]==0&&updated.s.stationLevels[7]==4&&updated.s.bag[0]==old.s.bag[0],"preserve v5 upgrades and items");
+ Check(store.Load(updated)&&updated.s.version==7&&updated.s.output[0]==0&&updated.s.stationLevels[7]==4&&updated.s.bag[0]==old.s.bag[0],"preserve v5 upgrades and items");
  Check(updated.Job(0)==0&&updated.Job(2)==7&&updated.s.active.Distinct().Count()==8&&Enumerable.Range(0,8).SelectMany(updated.Items).All(v=>updated.Available(Catalog.Family(v))),"repair only blocked v5 orders");
  Check(updated.s.board.Count(v=>v>=13&&v<=20)==1,"remove premature v5 stations");
 }finally{migration.Delete(true);}
@@ -451,7 +451,73 @@ try{
  Press(102,138);ui.game.s.dayMade=10;ui.game.s.dayMerges=10;Press(314,1050);
  ui.Update(12.8f);ui.Draw(probe);Press(314,1050);
  Check(ui.game.s.crateTier==1,"animated chest single claim");
+ ui.Update(18);Press(74,1195);Press(80,1133);ui.Draw(probe);
+ int beforeHelp=ui.game.s.energy;Press(496,140);ui.Draw(probe);Press(300,877);
+ Check(ui.game.s.energy==beforeHelp&&ui.game.s.machineXP[0]==0,"combo guide blocks production");
+ Press(350,1090);Press(300,880);ui.Draw(probe);
+ Check(ui.game.s.machineXP[0]==1&&store.Load(g)&&g.s.machineXP[0]==1,"machine XP saved on production");
+ ui.game.s.blueprints=1;Press(512,986);ui.Update(18.9f);ui.Draw(probe);
+ Check(store.Load(g)&&g.s.stationLevels[0]==2&&g.s.blueprints==0,"blueprint saved before effect");
+ ui.Update(23);ui.game.s.machineXP[0]=23;Press(300,880);ui.Update(23.8f);ui.Draw(probe);
+ Check(store.Load(g)&&g.s.stationLevels[0]==3&&g.s.machineXP[0]==0,"automatic promotion animation");
+ ui.Update(28);ui.game.s.campus=7;ui.game.SyncWorkshop();
+ for(int lang=0;lang<3;lang++){
+  ui.game.s.language=lang;
+  for(int l=1;l<=12;l++){Array.Fill(ui.game.s.stationLevels,l);ui.Draw(probe);}
+  Press(490,140);ui.Draw(probe);Press(350,1085);
+ }
 }finally{backupDir.Delete(true);}
+{
+ var m=new Game(r,now);var z=m.s;
+ z.energy=3000;
+ for(int level=1;level<=12;level++){
+  int max=0,steps=level==12?30:Game.RequiredXP(level);
+  for(int n=0;n<steps;n++){
+   long t=now+(3000-z.energy)*60L;
+   m.Tick(t);int expected=m.NextTier(0),idx=m.Make(0,t);
+   if(idx<0||Catalog.Tier(z.board[idx])!=expected||z.quality[idx]<0||z.quality[idx]>6)throw new Exception("production preview");
+   max=Math.Max(max,expected);m.Sell(idx);
+  }
+  Check(max==Game.MaxOutput(level)&&z.stationLevels[0]==Math.Min(12,level+1)&&m.Valid(z),"machine progression "+level);
+ }
+ Check(!m.ImproveStation(0)&&m.Capacity(0)==r.charges+22&&m.Recharge(0)==r.cooldown-33,"level cap and bonuses");
+ m=new Game(r,now);z=m.s;
+ z.energy=0;Check(m.Make(0,now)<0&&z.machineXP[0]==0,"no XP on failed craft");
+ z.energy=100;m.Make(0,now);int cost=m.UpgradePrice(0);
+ Check(cost<80&&m.ImproveStation(0)&&z.gold==500-cost&&z.machineXP[0]==0,"XP reduces upgrade cost");
+ Check(Game.Grade(9999)==0&&Game.Grade(525)==1&&Game.Grade(125)==2&&Game.Grade(25)==3&&Game.Grade(5)==4&&Game.Grade(1)==5&&Game.Grade(0)==6,"rarity boundaries");
+ m=new Game(r,now);z=m.s;z.quality[1]=2;z.quality[2]=2;
+ Check(m.Move(1,2)&&z.quality[2]==3&&z.quality[1]==0&&m.Move(2,4)&&z.quality[4]==3,"quality upgrade and swap");
+ Check(m.Store(4)&&z.storedQuality[0]==3&&z.quality[4]==0,"quality in storage");
+ int idx2=m.Take(0);Check(z.quality[idx2]==3&&m.Sell(idx2)&&z.gold==503,"quality sale");
+ m.Undo();Check(z.quality[idx2]==3&&z.gold==500&&m.Valid(z),"undo quality sale");
+ m=new Game(r,now);z=m.s;m.Move(4,5);int[] ids=m.Match();
+ foreach(int i in ids)z.quality[i]=4;
+ int sum=m.OrderValue(m.Order,ids);
+ Check(sum==100&&m.Deliver()&&z.gold==600&&ids.All(i=>z.quality[i]==0)&&m.Valid(z),"order shows exact premium");
+ m=new Game(r,now);z=m.s;
+ for(int n=1;n<=30;n++){
+  z.board[1]=z.board[2]=1;
+  if(!m.Move(1,2)||z.combo!=n%30)throw new Exception("combo");
+  if(n==15)Check(z.board[1]==2&&z.board[2]==2,"bonus item in freed slot");
+ }
+ Check(z.energy==117&&z.gold==545&&z.gems==31&&z.blueprints==1,"full combo rewards");
+ Check(!m.UsePlan(7)&&m.UsePlan(0)&&z.stationLevels[0]==2&&!m.UsePlan(0),"single use blueprint");
+ var tmp=Directory.CreateTempSubdirectory();
+ try{
+  var file=new Saves(tmp.FullName,a=>JsonSerializer.Serialize(a,o),j=>JsonSerializer.Deserialize<State>(j,o));
+  z.version=6;z.machineXP=z.quality=z.storedQuality=null;z.stationLevels[0]=5;
+  var oldBytes=file.Export(m);file.Save(m);var v7=new Game(r,now);
+  Check(file.Load(v7)&&v7.s.version==7&&v7.s.stationLevels[0]==5&&v7.Valid(v7.s),"v6 local save migration");
+  m=file.Preview(r,oldBytes,now);z=m.s;
+  Check(z.version==7&&z.quality.Length==63&&z.stationLevels[0]==5&&z.gold==545,"v6 file import");
+  z.quality[2]=6;z.combo=29;z.machineXP[0]=16;z.blueprints=1;m.Store(2);
+  var copy=file.Preview(r,file.Export(m),now);
+  Check(copy.s.storedQuality[0]==6&&copy.s.combo==29&&copy.s.machineXP[0]==16&&copy.s.blueprints==1,"v7 round trip");
+  z.quality[0]=2;Check(!m.Valid(z),"reject quality on machine");
+  z.quality[0]=0;z.machineXP[0]=999;Check(!m.Valid(z),"reject bad XP");
+ }finally{tmp.Delete(true);}
+}
 var gate=new UpdateGate(11,0);
 Check(gate.Blocked&&gate.Checking,"checking blocks taps");
 gate.Finish();Check(!gate.Blocked,"unknown version permits offline play without known update");
