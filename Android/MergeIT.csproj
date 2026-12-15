@@ -4,8 +4,8 @@
 <OutputType>Exe</OutputType>
 <ApplicationTitle>MergeIT</ApplicationTitle>
 <ApplicationId>hu.mergeit.techempire</ApplicationId>
-<ApplicationVersion>10</ApplicationVersion>
-<ApplicationDisplayVersion>0.9.1</ApplicationDisplayVersion>
+<ApplicationVersion>11</ApplicationVersion>
+<ApplicationDisplayVersion>0.9.2</ApplicationDisplayVersion>
 <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
 <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
 <AndroidPackageFormats Condition="'$(Configuration)'=='Debug'">apk</AndroidPackageFormats>
@@ -17,6 +17,7 @@
 <PublishTrimmed>false</PublishTrimmed>
 </PropertyGroup>
 <ItemGroup>
+<PackageReference Include="Xamarin.Google.Android.Play.App.Update" Version="2.1.0.21" />
 <EmbeddedResource Include="../Assets/Resources/Campus.png" LogicalName="campus.png"/>
 <EmbeddedResource Include="../Assets/Resources/Traffic.png" LogicalName="traffic.png"/>
 <EmbeddedResource Include="../Assets/Resources/District.png" LogicalName="district.png"/>

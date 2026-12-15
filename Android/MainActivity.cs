@@ -15,20 +15,20 @@ using TechEmpire;
 public partial class MainActivity:Activity {
  Table table;
  protected override void OnCreate(Bundle b){
- base.OnCreate(b);table=new Table(this);SetContentView(table);
+ base.OnCreate(b);InitUpdates();table=new Table(this);SetContentView(table);
  table.SetOnApplyWindowInsetsListener(new Insets());
  }
- protected override void OnResume(){base.OnResume();Reminders.Cancel(this);table?.AudioFocus(true);}
+ protected override void OnResume(){base.OnResume();Reminders.Cancel(this);ResumeUpdates();table?.AudioFocus(!Locked);}
  protected override void OnStop(){if(!IsChangingConfigurations)Reminders.Schedule(this,table?.ui?.LiveGame);base.OnStop();}
  protected override void OnDestroy(){table?.sound?.Dispose();base.OnDestroy();}
- protected override void OnPause(){table?.AudioFocus(false);table?.ui?.Save();base.OnPause();}
+ protected override void OnPause(){resumed=false;table?.AudioFocus(false);table?.ui?.Save();base.OnPause();}
  class Insets:Java.Lang.Object,View.IOnApplyWindowInsetsListener {
  public WindowInsets OnApplyWindowInsets(View v,WindowInsets w){
  if(System.OperatingSystem.IsAndroidVersionAtLeast(30)){var i=w.GetInsets(WindowInsets.Type.SystemBars()|WindowInsets.Type.DisplayCutout());v.SetPadding(i.Left,i.Top,i.Right,i.Bottom);}
  return w;
  }}
 }
-public class Table:View,TechEmpire.Surface,TechEmpire.SoftFocus {
+public class Table:View,TechEmpire.Surface,TechEmpire.TextMetrics,TechEmpire.SoftFocus {
  public WorkshopUI ui;
  Bitmap atlas,campus,traffic,district,festivals,hardware,stations;
  public WorkshopSound sound;
@@ -82,9 +82,10 @@ public class Table:View,TechEmpire.Surface,TechEmpire.SoftFocus {
  c.Save();c.Translate(ox,oy);c.Scale(scale,scale);
  long ms=SystemClock.UptimeMillis();
  if(stage<3&&ms>=next)Step();
- if(stage<3||ms<next)Intro.Show(this,stage,ms%1000000/1000f);
+ var host=(MainActivity)Context;
+ if(stage<3||ms<next||host.Locked)host.UpdateScreen(this,stage,ms%1000000/1000f);
  else{
-  if(active)((MainActivity)Context).Prompt();
+  if(active)host.Prompt();
   ui.Update(ms%100000000/1000f);
   if(ui.Guiding||ui.AlertsOpen){
    if(blurred==null){
@@ -99,6 +100,8 @@ public class Table:View,TechEmpire.Surface,TechEmpire.SoftFocus {
  public override bool OnTouchEvent(MotionEvent e){
  if(ui==null||SystemClock.UptimeMillis()<next)return true;
  float a=(e.GetX()-ox)/scale,b=(e.GetY()-oy)/scale;
+ var host=(MainActivity)Context;
+ if(host.Locked){if(e.ActionMasked==MotionEventActions.Up)host.UpdateTap(a,b);return true;}
  if(e.ActionMasked==MotionEventActions.Down)multi=false;
  if(e.PointerCount>=2){
  float dx=e.GetX(1)-e.GetX(0),dy=e.GetY(1)-e.GetY(0);
@@ -123,6 +126,7 @@ public class Table:View,TechEmpire.Surface,TechEmpire.SoftFocus {
  }
  static Color Col(int rgb)=>new Color(rgb<0?rgb:unchecked((int)0xff000000)|rgb);
  public void Box(float x,float y,float w,float h,int color,float r){paint.Color=Col(color);canvas.DrawRoundRect(x,y,x+w,y+h,r,r,paint);}
+ public float Measure(string s,float size){paint.TextSize=size;return paint.MeasureText(s);}
  public void Text(string s,float x,float y,float size,int color){paint.Color=Col(color);paint.TextSize=size;canvas.DrawText(s,x,y-(paint.Ascent()+paint.Descent())/2,paint);}
  public void Icon(int id,float x,float y,float size){
  var sheet=id>96?stations:id>80?hardware:id>64?festivals:id>48?district:id>32?traffic:id>16?campus:atlas;

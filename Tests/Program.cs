@@ -452,13 +452,26 @@ try{
  ui.Update(12.8f);ui.Draw(probe);Press(314,1050);
  Check(ui.game.s.crateTier==1,"animated chest single claim");
 }finally{backupDir.Delete(true);}
+var gate=new UpdateGate(11,0);
+Check(gate.Blocked&&gate.Checking,"checking blocks taps");
+gate.Finish();Check(!gate.Blocked,"unknown version permits offline play without known update");
+gate.Begin();gate.Finish(11);Check(!gate.Blocked,"same version");
+gate.Begin();gate.Finish(10);Check(!gate.Blocked,"older Play release");
+gate.Begin();gate.Finish(12);Check(gate.Blocked&&!gate.Checking&&gate.Required==12,"required update blocks game");
+gate.Begin();gate.Finish();Check(gate.Blocked,"cancelled update or timeout remains locked");
+gate=new UpdateGate(11,gate.Required);gate.Finish();Check(gate.Blocked,"restart offline cannot bypass update");
+gate=new UpdateGate(12,gate.Required);gate.Finish();Check(!gate.Blocked,"installed update unlocks game");
+var walletProbe=new DrawingProbe();
+Wallet.Label(walletProbe,"+20 ⚡  +40 ●  +3 ◆",350,50,22,0xffffff);
+Check(walletProbe.lines>0&&walletProbe.boxes>0&&!walletProbe.hasGlyph,"currency and stamina use drawn symbols");
 Console.WriteLine(count+" checks passed");
 
 class DrawingProbe:Surface {
+ public int boxes,lines;public bool hasGlyph;
  public System.Collections.Generic.HashSet<int> icons=new();
- public void Box(float x,float y,float w,float h,int c,float r){}
- public void Line(float x,float y,float a,float b,float w,int c){}
- public void Text(string t,float x,float y,float size,int c){}
+ public void Box(float x,float y,float w,float h,int c,float r){boxes++;}
+ public void Line(float x,float y,float a,float b,float w,int c){lines++;}
+ public void Text(string t,float x,float y,float size,int c){hasGlyph|=t.Contains("⚡")||t.Contains("●")||t.Contains("◆");}
  public void BeginMap(){}
  public void EndMap(){}
  public void Icon(int id,float x,float y,float size){if(id<1||id>112)throw new Exception("Invalid icon");icons.Add(id);}

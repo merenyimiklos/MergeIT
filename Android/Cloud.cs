@@ -20,7 +20,7 @@ public partial class MainActivity {
  const int ExportCode=510,ImportCode=511;
  bool saving;
  void Notice(string text){if(!IsDestroyed&&!IsFinishing)Toast.MakeText(this,text,ToastLength.Long).Show();}
- string Summary(Game g)=>g.s.done+Lang(" rendelés"," orders"," Aufträge")+"  •  "+g.s.xp+" XP  •  "+g.s.gold+" ●";
+ string Summary(Game g)=>g.s.done+Lang(" rendelés"," orders"," Aufträge")+"  •  "+g.s.xp+" XP  •  "+g.s.gold+Lang(" érme"," coins"," Münzen");
  void FailedCloud()=>Notice(Lang("A mentés nem érhető el vagy sérült. A helyi játék megmaradt.","Save unavailable or invalid. Local game retained.","Speicherstand fehlt oder ist ungültig. Lokales Spiel bleibt."));
  internal void CloudMenu(){
   var ui=table.ui;

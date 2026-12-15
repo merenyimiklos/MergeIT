@@ -23,7 +23,7 @@ public partial class WorkshopUI {
  float left=a+96+74*j;
  B(left,101,68,67,ids[j]>=0?mint:0x829dc0,13);B(left+4,105,60,59,0xe7f4ff,11);ItemArt(needs[j],left+34,134,54);}
  if(ready)B(a+91,172,226,41,mint,13);
- T(ready?L("Átadás","Deliver","Liefern")+"  +"+game.Coins(n)+" ●":"+"+game.Coins(n)+"   /   "+game.Experience(n)+" XP",a+204,193,20,ready?ink:gold);
+ T(ready?L("Átadás","Deliver","Liefern")+"  +"+game.Coins(n)+" ●":"+"+game.Coins(n)+" ●   /   "+game.Experience(n)+" XP",a+204,193,20,ready?ink:gold);
  }
  B(14,225,672,6,blue,3);B(14+offset/334*84,225,168,6,mint,3);
  }

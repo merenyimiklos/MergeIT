@@ -96,17 +96,17 @@ public partial class WorkshopUI {
  int Grid(float a,float b)=>a<30||a>=670||b<310||b>=790?-1:(int)((b-310)/160)*4+(int)((a-30)/160);
  Surface p;
  void B(float a,float b,float w,float h,int c,float rad=18)=>p.Box(a,b,w,h,c,rad);
- void T(string t,float a,float b,float z=23,int c=white)=>p.Text(t,a,b,z,c);
+ void T(string t,float a,float b,float z=23,int c=white)=>Wallet.Label(p,t,a,b,z,c);
  void I(int id,float a,float b,float size)=>p.Icon(id,a,b,size);
  void Button(string t,float a,float b,float w,float h,int c,int fg=ink){B(a,b+5,w,h,0x0b1934);B(a,b,w,h,c);T(t,a+w/2,b+h/2,22,fg);}
  public void Draw(Surface surface){DrawScene(surface);if(AlertsOpen)DrawAlerts();else if(Guiding)DrawGuide();else if(celebrating)DrawLoot();}
  public void DrawScene(Surface surface){
  p=surface;B(0,0,700,1240,ink,0);
  B(10,12,249,66,blue);I(15,47,45,63);T("MergeIT",153,31,24,mint);T(L("Beállítások","Settings","Optionen")+"  ›",155,58,22,white);
- B(274,16,148,60,blue);T(S.energy+" / "+R.capacity,348,37,23,gold);
+ B(274,16,148,60,blue);Wallet.Mark(p,true,295,37,30);T(S.energy+" / "+R.capacity,361,37,S.energy>99999?11:S.energy>999?16:21,white);
  long left=Math.Max(0,S.tick+game.EnergyInterval-Now);
  T(S.energy>=R.capacity?L("Állóképesség","Stamina","Ausdauer"):"+"+1+"   "+left/60+":"+(left%60).ToString("00"),348,62,15,light);
- B(432,16,125,60,blue);B(567,16,110,60,blue);T("● "+S.gold,494,46,24,gold);T("◆ "+S.gems,622,46,24,0xe2aaff);
+ B(432,16,125,60,blue);B(567,16,110,60,blue);Wallet.Mark(p,false,455,46,35);T(S.gold.ToString(),513,46,S.gold>999999?12:S.gold>99999?18:23,gold);Wallet.Gem(p,591,46,37);T(S.gems.ToString(),641,46,S.gems>99999?12:S.gems>999?19:24,0xf2bcff);
  if(page==11)StationView();else if(page>=9)DrawFestival();else if(page==0)Board();else if(page>=4)CampaignDraw();else Panel();
  string[] tabs={L("Műhely","Workshop","Werkstatt"),L("Központ","Campus","Campus"),L("Raktár","Storage","Lager"),L("Album","Album","Album"),L("Jutalom","Rewards","Prämien")};
  int[] pages={0,4,1,2,5};

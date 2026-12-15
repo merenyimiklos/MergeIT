@@ -1,6 +1,6 @@
 using UnityEngine;
 using TechEmpire;
-public sealed class EmpirePlayer:MonoBehaviour,Surface {
+public sealed class EmpirePlayer:MonoBehaviour,Surface,TextMetrics {
  WorkshopUI ui;Texture2D atlas,campus,traffic,district,festivals,hardware,stations; AudioSource music,fx; AudioClip[] cues;bool multi;int stage;GUIStyle style;float scale,ox,oy;
  [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
  static void Launch(){new GameObject("MergeIT").AddComponent<EmpirePlayer>();}
@@ -56,7 +56,7 @@ public sealed class EmpirePlayer:MonoBehaviour,Surface {
  if(style==null)style=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.Bold,padding=new RectOffset()};
  Box(0,0,Screen.width,Screen.height,0x102344,0);
  var old=GUI.matrix;GUI.matrix=Matrix4x4.TRS(new Vector3(ox,oy,0),Quaternion.identity,Vector3.one*scale);
- if(stage==4)ui.Draw(this);else if(stage>0)Intro.Show(this,stage,Time.unscaledTime);GUI.matrix=old;
+ if(stage==4)ui.Draw(this);else if(stage>0)Intro.Show(this,stage,Time.unscaledTime,Application.version);GUI.matrix=old;
  }
  public void BeginMap(){GUI.BeginGroup(new Rect(0,174,700,780));}
  public void EndMap(){GUI.EndGroup();}
@@ -67,6 +67,7 @@ public sealed class EmpirePlayer:MonoBehaviour,Surface {
  }
  static Color C(int rgb)=>new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,rgb<0?(byte)(rgb>>24):(byte)255);
  public void Box(float x,float y,float w,float h,int color,float radius)=>GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,C(color),0,radius);
+ public float Measure(string s,float size){style.fontSize=Mathf.RoundToInt(size);return style.CalcSize(new GUIContent(s)).x;}
  public void Text(string s,float x,float y,float size,int color){
  style.fontSize=Mathf.RoundToInt(size);style.normal.textColor=C(color);
  GUI.Label(new Rect(x-350,y-size,700,size*2),s,style);
