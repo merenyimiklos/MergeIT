@@ -1,6 +1,6 @@
 # MergeIT – Adatkezelési tájékoztató
 
-Hatályos 2026. december 15-től a hu.mergeit.techempire Android-játék 0.9.0, 0.9.1, 0.9.2 és 0.10.0 változatára.
+Hatályos 2026. december 15-től a hu.mergeit.techempire Android-játék 0.9.0, 0.9.1, 0.9.2, 0.10.0 és 0.11.0 változatára.
 
 ## Mit tárol a játék?
 

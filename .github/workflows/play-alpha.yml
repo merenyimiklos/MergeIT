@@ -50,6 +50,7 @@ jobs:
           dotnet workload install android
           dotnet build Android -c Release -p:ApplicationVersion="$CODE" -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME_21_X64"
           cp Android/bin/Release/net10.0-android/hu.mergeit.techempire.aab MergeIT-unsigned.aab
+          python Tools/check_startup.py MergeIT-unsigned.aab
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: MergeIT-unsigned
@@ -80,6 +81,7 @@ jobs:
           gh api "/repos/$GITHUB_REPOSITORY/releases/assets/$ASSET" -H 'Accept: application/octet-stream' > MergeIT-play.aab
           echo "$DIGEST  MergeIT-play.aab" | sha256sum --check
           jarsigner -verify MergeIT-play.aab
+          python Tools/check_startup.py MergeIT-play.aab
           keytool -printcert -jarfile MergeIT-play.aab | grep -F '9B:35:31:56:9C:BA:7E:E6:4F:BB:CB:34:B2:C7:6C:C1:1B:DB:77:4F:7C:F1:71:A7:9F:F8:0B:A6:10:3C:3D:D6'
           python -m pip install --quiet 'google-auth[requests]>=2.35,<3'
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093

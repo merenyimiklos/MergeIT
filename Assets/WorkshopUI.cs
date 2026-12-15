@@ -38,10 +38,11 @@ public partial class WorkshopUI {
  float Cell=>Math.Min(658f/R.columns,846f/R.rows);
  float Left=>(700-R.columns*Cell)/2;
  int Hit(float a,float b)=>a<Left||a>=700-Left||b<246||b>=246+Cell*R.rows?-1:(int)((b-246)/Cell)*R.columns+(int)((a-Left)/Cell);
- void GameDown(float a,float b){volumeDrag=page==3&&a>=144&&a<=555?(b>=349&&b<=442?0:b>=618&&b<=711?1:-1):-1;StartMap(a,b);festivalStart=page==10?FestivalHit(a,b):-1;orderMoved=false;scrolling=page==0&&b>=88&&b<=233;origin=offset;x=startX=a;y=startY=b;dragging=false;down=page==0&&helpItem<0?Hit(a,b):-1;if(down>=S.open||down>=0&&S.board[down]==0)down=-1;}
- void GameDrag(float a,float b){x=a;y=b;if(volumeDrag>=0){VolumeAt(a);return;}if(mapDrag){PanMap(a,b);return;}if(scrolling&&Math.Abs(a-startX)+Math.Abs(b-startY)>16)orderMoved=true;if(scrolling)offset=Math.Max(0,Math.Min(6*334,origin+startX-a));if(down>=0&&Math.Abs(a-startX)+Math.Abs(b-startY)>14)dragging=true;}
+ void GameDown(float a,float b){if(toolsOpen){startX=a;startY=b;return;}volumeDrag=page==3&&a>=144&&a<=555?(b>=349&&b<=442?0:b>=618&&b<=711?1:-1):-1;StartMap(a,b);festivalStart=page==10?FestivalHit(a,b):-1;orderMoved=false;scrolling=page==0&&b>=88&&b<=233;origin=offset;x=startX=a;y=startY=b;dragging=false;down=page==0&&helpItem<0?Hit(a,b):-1;if(down>=S.open||down>=0&&S.board[down]==0)down=-1;}
+ void GameDrag(float a,float b){if(toolsOpen)return;x=a;y=b;if(volumeDrag>=0){VolumeAt(a);return;}if(mapDrag){PanMap(a,b);return;}if(scrolling&&Math.Abs(a-startX)+Math.Abs(b-startY)>16)orderMoved=true;if(scrolling)offset=Math.Max(0,Math.Min(6*334,origin+startX-a));if(down>=0&&Math.Abs(a-startX)+Math.Abs(b-startY)>14)dragging=true;}
  public void Cancel(){pressedAlert=-1;guideTouch=false;volumeDrag=-1;festivalStart=-1;mapDrag=false;scrolling=false;dragging=false;down=-1;}
  void GameUp(float a,float b){
+ if(toolsOpen){if(Math.Abs(a-startX)+Math.Abs(b-startY)<30)ToolsTap(a,b);return;}
  GameDrag(a,b);
  if(volumeDrag>=0){if(volumeDrag==1)Sound("tap");Cancel();Save();return;}
  if(page==10&&startY>=93&&startY<1174){FestivalUp(a,b);Cancel();return;}
@@ -69,7 +70,11 @@ public partial class WorkshopUI {
  if(b>=12&&b<=80&&a>=274&&a<=422){ExplainStamina();return;}
  if(page==11){StationTap(a,b);return;}
  if(page>=4){CampaignTap(a,b);return;}
- if(page==1){int k=Grid(a,b);if(k>=0&&k<S.bag.Length&&S.bag[k]!=0){
+ if(page==1){
+ if(S.capsule!=0&&a>=50&&a<=650&&b>=670&&b<=784){
+  int slot=game.TakeCapsule();if(slot>=0){page=0;Done(slot);}else Info(Full());return;
+ }
+ int k=Grid(a,b);if(k>=0&&k<S.bag.Length&&S.bag[k]!=0){
  int dest=game.Take(k);if(dest>=0){page=0;Done(dest);}else Info(Full());}return;}
  if(page==2){
   if(b>=281&&b<=357){if(a<=120||a>=580){do{albumFamily=(albumFamily+(a<=120?19:1))%20;}while(!game.Available(albumFamily));}}
@@ -81,6 +86,9 @@ public partial class WorkshopUI {
  if(page==3){SettingsTap(a,b);return;}
  if(b>=1104&&b<=1164){
  if(a<160){evolutionHelp=false;page=11;return;}
+ if(a>=165&&a<=((selected>=0&&Catalog.Item(S.board[selected]))?222:308)&&!Guiding){
+  toolsOpen=true;toolSlot=-1;picking=false;toastEnd=0;burstText=null;return;
+ }
  if(game.CrateReady&&game.undo<0&&a>=160&&(selected<0||!Catalog.Item(S.board[selected]))){rewardTab=0;page=5;return;}
  if(game.undo>=0&&a>=420){game.Undo();Done();return;}
  if(selected>=0&&Catalog.Item(S.board[selected])){
@@ -90,7 +98,7 @@ public partial class WorkshopUI {
  int i=Hit(a,b);if(i<0)return;
  if(i>=S.open){Info(L("Megrendeléssel nyitható.","Deliver to unlock.","Auftrag schaltet frei."));return;}
  int v=S.board[i];selected=v==0?-1:i;
- if(v>=13&&v<=20){station=v-13;int oldLevel=S.stationLevels[station],j=game.Produce(i,Now);if(j>=0)AfterMake(station,j,oldLevel);else Info(game.Empty()<0?Full():S.energy<R.cost?StaminaHelp():L("Újratöltés…","Recharging…","Lädt…"));}
+ if(v>=13&&v<=20){station=v-13;int oldLevel=S.stationLevels[station],j=game.Produce(i,Now);if(j>=0)AfterMake(station,j,oldLevel);else Info(game.Empty()<0?Full():S.energy<game.CraftCost?StaminaHelp():L("Újratöltés…","Recharging…","Lädt…"));}
  }
  string Full()=>L("Megtelt a tábla. Vonj össze két tárgyat!","Board full. Merge a pair!","Feld voll. Verbinde zwei Teile!");
  int Grid(float a,float b)=>a<30||a>=670||b<310||b>=790?-1:(int)((b-310)/160)*4+(int)((a-30)/160);
@@ -105,7 +113,7 @@ public partial class WorkshopUI {
  B(10,12,249,66,blue);I(15,47,45,63);T("MergeIT",153,31,24,mint);T(L("Beállítások","Settings","Optionen")+"  ›",155,58,22,white);
  B(274,16,148,60,blue);Wallet.Mark(p,true,295,37,30);T(S.energy+" / "+R.capacity,361,37,S.energy>99999?11:S.energy>999?16:21,white);
  long left=Math.Max(0,S.tick+game.EnergyInterval-Now);
- T(S.energy>=R.capacity?L("Állóképesség","Stamina","Ausdauer"):"+"+1+"   "+left/60+":"+(left%60).ToString("00"),348,62,15,light);
+ T(S.freeCrafts>0?L("Ingyen ×","Free ×","Gratis ×")+S.freeCrafts:S.energy>=R.capacity?L("Állóképesség","Stamina","Ausdauer"):"+"+1+"   "+left/60+":"+(left%60).ToString("00"),348,62,15,light);
  B(432,16,125,60,blue);B(567,16,110,60,blue);Wallet.Mark(p,false,455,46,35);T(S.gold.ToString(),513,46,S.gold>999999?12:S.gold>99999?18:23,gold);Wallet.Gem(p,591,46,37);T(S.gems.ToString(),641,46,S.gems>99999?12:S.gems>999?19:24,0xf2bcff);
  if(page==11)StationView();else if(page>=9)DrawFestival();else if(page==0)Board();else if(page>=4)CampaignDraw();else Panel();
  string[] tabs={L("Műhely","Workshop","Werkstatt"),L("Központ","Campus","Campus"),L("Raktár","Storage","Lager"),L("Album","Album","Album"),L("Jutalom","Rewards","Prämien")};
@@ -115,6 +123,7 @@ public partial class WorkshopUI {
  if(game.SpinReady||game.Due>0||Enumerable.Range(0,4).Any(game.WeeklyReady)||game.CrateReady||!game.Claimed(0)||!game.Claimed(1)&&S.dayCount>=3)B(657,1170,15,15,gold,8);
  if(clock<toastEnd||failed){float ty=page==4?825:page==8?770:page==11?104:page>=9?870:1010;B(30,ty,640,68,ink);T(failed?L("Mentési hiba","Save failed","Speicherfehler"):toast,350,ty+34,24,gold);}
  if(page==0&&helpItem>=0)DrawHelp();
+ if(toolsOpen)DrawTools();
  if(dragging&&down>=0){ItemArt(S.board[down],x,y-30,122);Stamp(S.quality[down],x+47,y-77);}
  }
  void Board(){
@@ -143,15 +152,18 @@ public partial class WorkshopUI {
  }
  DrawBurst();
  Button(L("Gépek","Machines","Geräte"),16,1106,141,54,mint);
+ bool compact=selected>=0&&Catalog.Item(S.board[selected]);
+ if(compact)ToolIcon((int)Tool.Chip,194,1132);
+ else Button(L("Eszközök","Tools","Werkzeug"),165,1106,143,54,0x9271ed,white);
  if(game.undo>=0)Button(L("Visszavonás","Undo","Rückgängig"),420,1106,255,54,gold);
  else if(selected>=0&&Catalog.Item(S.board[selected])){
   int q=S.quality[selected];
-  T(Name(S.board[selected]),293,q==0?1134:1120,17);
-  if(q>0)T(qualityNames[S.language][q]+"  +"+Game.Premium(q)+"%",293,1146,17,colors[q]);
+  T(Name(S.board[selected]),322,q==0?1134:1120,15);
+  if(q>0)T(qualityNames[S.language][q]+"  +"+Game.Premium(q)+"%",322,1146,15,colors[q]);
   Button(L("Elrak","Store","Lagern"),426,1106,118,54,mint);
   Button(L("Elad","Sell","Verkauf"),553,1106,125,54,gold);
- }else if(game.CrateReady)Button(L("Kinyitható láda","Open chest","Kiste öffnen")+"   +"+game.ChestEnergy+" ⚡   ›",172,1106,508,54,gold);
- else T(game.Empty()<0?Full():MissionHint(),416,1134,20,light);
+ }else if(game.CrateReady)Button(L("Láda","Chest","Kiste")+"   +"+game.ChestEnergy+" ⚡   ›",316,1106,368,54,gold);
+ else T(game.Empty()<0?L("Megtelt a tábla","Board full","Feld voll"):MissionHint(),496,1134,17,light);
  }
  void Panel(){
  if(page==3){Settings();return;}
@@ -161,6 +173,11 @@ public partial class WorkshopUI {
  for(int i=0;i<S.bag.Length;i++){
  float a=30+i%4*160,b=310+i/4*160;B(a+5,b+5,150,150,blue);
  if(S.bag[i]>0){ItemArt(S.bag[i],a+80,b+80,126);Stamp(S.storedQuality[i],a+130,b+27);}}
+ if(S.capsule!=0){
+  B(50,670,600,114,blue,21);ItemArt(S.capsule,120,727,92);Stamp(S.capsuleGrade,155,694);
+  T(ToolLabel((int)Tool.Capsule),320,727,24,mint);
+  Button(L("Kivétel","Take","Entnehmen"),451,695,180,60,mint);
+ }
  T(L("Érintsd meg a tárgyat a kivételhez.","Tap an item to retrieve it.","Antippen, um ein Teil zu holen."),350,855,23,light);
  }
 }

@@ -91,7 +91,7 @@ public partial class WorkshopUI {
   if(page==3)settingsReturn=0;
  }
  void ResetView(){
-  evolutionHelp=false;burstText=null;
+  evolutionHelp=toolsOpen=picking=false;toolSlot=-1;burstText=null;
   rewardTab=0;lastLevel=game.Level;Cancel();helpItem=selected=lot=-1;offset=target=cx=cy=0;zoom=.92f;station=albumFamily=page=0;
   choice=won=lit=wrongA=wrongB=-1;toastEnd=missUntil=until=builtUntil=construction=0;
   for(int i=0;i<8;i++){orderSlots[i]=i;readyBefore[i]=false;}
@@ -176,7 +176,11 @@ public partial class WorkshopUI {
   S.guideSeen|=1<<bit;guide=new Step(page,a,b,w,h,"hint",hu,en,de);toastEnd=missUntil=0;Save();
  }
  void CheckHint(int previous,int chapter,int done,int oldStation,int level){
-  if(S.campus>chapter){
+  if(toolsOpen){
+   Hint(25,27,838,646,263,"Jelölj ki egy eszközt! A táblán csak a világos tárgyak választhatók. Bezáráskor semmi sem fogy.",
+    "Select a tool. Only highlighted parts are valid targets. Closing costs nothing.",
+    "Werkzeug wählen. Nur helle Teile sind gültige Ziele. Schließen kostet nichts.");
+  }else if(S.campus>chapter){
    int g=game.StationAt(S.campus);var label=Catalog.StationNames[S.language][g];
    Hint(S.campus,151,257,398,381,label+" megnyílt! A Gépek menüben válassz terméket. Az Albumba az első gyártáskor kerül be.",
     label+" unlocked! Choose a product in Machines. Make one to add it to your Album.",

@@ -63,7 +63,8 @@ public partial class WorkshopUI {
   for(int i=0;i<8;i++)if(game.Own(i)&&(prev&(1<<i))==0){lastRelic=i;return RareName(i);}
   return "+5 ◆";
  }
- void Celebrate(string title,string text,int color,int art=15){
+ void Celebrate(string title,string text,int color,int art=15,string award=null){
+   toolAward=award;
   lootTitle=title;lootText=text;lootColor=color;lootArt=art;
   celebrating=true;openAt=clock;toastEnd=0;Sound("reward");
  }
@@ -223,6 +224,7 @@ public partial class WorkshopUI {
   B(x-136,579-219*q,272,12,ink,4);
   if(q>0){if(lootArt<0)Relic(-1-lootArt,350,575-98*q,155*q);else I(lootArt,350,575-98*q,155*q);}
   T(lootTitle,350,246,36,white);
+  if(q>.65f&&toolAward!=null)T("+1  "+toolAward,350,891,24,mint);
   if(q>.65f){T(lootText,350,834,30,gold);T(L("Koppints a folytatáshoz","Tap to continue","Tippen zum Fortfahren"),350,956,21,light);}
  }
 }

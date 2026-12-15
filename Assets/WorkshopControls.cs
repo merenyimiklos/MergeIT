@@ -56,7 +56,7 @@ public partial class WorkshopUI {
    T(Catalog.Names[S.language][families[i]],x+193,y+42,22);
   }
   string stock=S.stock[station]>0?S.stock[station]+"/"+game.Capacity(station):Math.Max(0,S.ready[station]-Now)+" s";
-  Button(L("Gyártás","Produce","Erzeugen")+"   −"+R.cost+"  ⚡    "+stock,30,843,640,85,mint);
+  Button(L("Gyártás","Produce","Erzeugen")+(S.freeCrafts>0?"   ×"+S.freeCrafts+"   ":"   −"+game.CraftCost+"  ⚡    ")+stock,30,843,640,85,mint);
 
   if(station>=1&&Array.IndexOf(S.board,13+station)<0)
    Button(L("Táblára helyezés","Place on board","Aufstellen"),30,1048,305,78,blue,white);
@@ -73,7 +73,7 @@ public partial class WorkshopUI {
   if(b>=843&&b<=928){
    int oldLevel=S.stationLevels[station],slot=game.Make(station,Now);
    if(slot>=0)AfterMake(station,slot,oldLevel);
-   else Info(game.Empty()<0?Full():S.energy<R.cost?StaminaHelp():L("Újratöltés…","Recharging…","Lädt…"));
+   else Info(game.Empty()<0?Full():S.energy<game.CraftCost?StaminaHelp():L("Újratöltés…","Recharging…","Lädt…"));
   }else if(b>=947&&b<=1020&&S.stationLevels[station]<Game.MaxStation){
    bool plan=a>=364;
    if(plan&&S.blueprints==0){evolutionHelp=true;return;}

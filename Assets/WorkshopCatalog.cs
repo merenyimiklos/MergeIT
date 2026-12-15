@@ -107,8 +107,8 @@ public partial class Game {
  public int Make(int g,long now){
   if(!Unlocked(g)||!Available(Catalog.Outputs[g][s.output[g]]))return -1;
   Tick(now);int slot=Empty();
-  if(slot<0||s.energy<r.cost||s.stock[g]<=0)return -1;
-  undo=-1;if(s.energy>=r.capacity)s.tick=now;s.energy-=r.cost;s.dayMade++;s.weekMade++;
+  if(slot<0||s.energy<CraftCost||s.stock[g]<=0)return -1;
+  undo=-1;if(s.energy>=r.capacity)s.tick=now;s.energy-=CraftCost;if(s.freeCrafts>0)s.freeCrafts--;s.dayMade++;s.weekMade++;
   int family=Catalog.Outputs[g][s.output[g]];
   int tier=NextTier(g),level=s.stationLevels[g];
   s.quality[slot]=Grade(qualityRoll.Next(10000));

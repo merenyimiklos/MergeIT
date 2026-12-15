@@ -1,6 +1,32 @@
 # MergeIT · Tech Empire
 
-Magyar nyelvű merge játék. A 0.10.0 változatban a garázsból nyolc fejezet alatt épül fel az Auróra informatikai központ. A Unity projekt és a külön .NET Android alkalmazás ugyanazt a C# játékszabályt, felületet, grafikát és induló adatokat használja.
+Magyar nyelvű merge játék. A 0.11.0 változatban a garázsból nyolc fejezet alatt épül fel az Auróra informatikai központ. A Unity projekt és a külön .NET Android alkalmazás ugyanazt a C# játékszabályt, felületet, grafikát és induló adatokat használja.
+
+## Eszköztár a 0.11.0-ban
+
+A műhelyben a **Gépek** melletti **Eszközök** gombbal nyitható meg. Ha tárgyat jelöltél ki, a gomb helyén zöld chip látható. A tíz eszközből induláskor és régebbi mentés átvételekor is egy-egy darabot kapsz. A napi műhelyládák és a 20-as kombóláda felváltva adják a készlet következő darabját. Az eszköztár a 8-as mentésekkel együtt a korábbi 6-os és 7-es exportokat is beolvassa.
+
+| Eszköz | Hatás |
+|---|---|
+| Olló | Két eggyel alacsonyabb szintű darabra bont, az egyik megőrzi a minőséget. |
+| Klónozó | A tárgyat a minőségével együtt másolja egy szabad mezőre. |
+| Joker | Az 1–4. szintű tárgyakat egy szinttel emeli. |
+| Fejlesztőchip | Egy szintet ad, legfeljebb a 10. szintig. |
+| Szuperjoker | Az 1–8. szintű tárgyakat két szinttel emeli. |
+| Kapszula | A következő kivételig külön helyet biztosít a Raktárban. |
+| Mágnes | A tárgyakat család, szint és minőség szerint rendezi, a gépeket a helyükön hagyja. |
+| Gyorsító | Az összes éppen újratöltődő gépet feltölti. |
+| Akkumulátor | 25 staminát ad, akár 100 fölé is. |
+| Fagyasztó | Öt sikeres gyártás energiaköltségét fedezi. |
+
+### Kiadási indításpróba
+
+A 0.9.2 AAB-ban hiányzott a MainActivity indítási hídja. A feltöltés előtti gyors ellenőrzés a két támogatott architektúrát vizsgálja. A tényleges indításpróbát elkülönített, futó tesztemulátoron végezd. Az alábbi példa feltelepíti az AAB-ból helyben előállított tesztcsomagokat, majd kétszer ellenőrzi a hidegindítást. A helyi tesztaláírás eltér a Play aláírásától.
+
+```powershell
+python Tools/check_startup.py Builds/MergeIT-0.11.0-unsigned.aab
+.\Tests\ReleaseStartup.ps1 -Bundle Builds\MergeIT-0.11.0-unsigned.aab -Serial emulator-5584
+```
 
 ## Induláskori frissítés az Android-kiadásban
 
@@ -171,7 +197,7 @@ dotnet build Android -c Release -p:AndroidSdkDirectory=C:\Sdk -p:JavaSdkDirector
 
 A net10.0-android kimenetben a hu.mergeit.techempire.aab fájlt kell a megfelelő feltöltőkulccsal aláírni. A fejlesztői kulccsal automatikusan aláírt csomagot ne használd Play-kiadásra. A 0.9.0 célverziója API 36. A Play Console-ban a kiadás előtt még szükséges az adatvédelmi oldal, az adatbiztonsági és tartalmi nyilatkozatok, a korhatár és az áruházi adatlap ellenőrzése. A GitHub-tesztelők mentéseinek átviteléről az aláírásváltás előtt gondoskodni kell.
 
-A 0.10.0 aláírásához másold az aláíratlan fájlt a `Builds/MergeIT-0.10.0-unsigned.aab` útvonalra. A `Tools/Sign-MergeIT.cmd` a C:\jdk vagy a JAVA_HOME JDK-ját használja. A már regisztrált mergeit-upload.p12 fájlt keresi a felhasználó .android mappájában. A JDK közvetlenül kéri a jelszót. A kulcsot és a jelszót külön, biztonságosan őrizd meg. Sikeres ellenőrzés után a kimenet `Builds/MergeIT-0.10.0-play.aab`.
+A 0.11.0 aláírásához másold az aláíratlan fájlt a `Builds/MergeIT-0.11.0-unsigned.aab` útvonalra. A `Tools/Sign-MergeIT.cmd` a C:\jdk vagy a JAVA_HOME JDK-ját használja. A már regisztrált mergeit-upload.p12 fájlt keresi a felhasználó .android mappájában. A JDK közvetlenül kéri a jelszót. A kulcsot és a jelszót külön, biztonságosan őrizd meg. Sikeres ellenőrzés után a kimenet `Builds/MergeIT-0.11.0-play.aab`.
 
 ## Tesztállapot és határok
 
@@ -179,7 +205,7 @@ Android 15 emulátoron ellenőriztem az értesítés engedélyezését, az újra
 
 A 0.9.0-s APK-val Pixel 5 API 31 emulátoron sikerült a kerékpörgetés, a helyi export, az ellenőrzőösszeg független ellenőrzése és a visszatöltés. A visszatöltés előtti beállításokat a külön mentés megőrizte. Drive és Play Games fiókkal még nem történt próba.
 
-2755 sikeres automatikus ellenőrzés, köztük mind a 16 forduló megoldása és a rajzolási kód futtatása. Pixel 5 API 31 x86_64 emulátoron ellenőriztem a 0.6.0 mentésének átvételét, az oktatást, a folytatást a 10. lépéstől az alkalmazás leállítása után, valamint a gyakorlás átugrását. A játék helyi fájlokból indul és offline használható. Az indítóképernyő a grafika, majd a konfiguráció és a mentés betöltését mutatja, lépésenként 400 ms szünettel.
+2786 sikeres automatikus ellenőrzés, köztük mind a 16 forduló megoldása és a rajzolási kód futtatása. Pixel 5 API 31 x86_64 emulátoron ellenőriztem a 0.6.0 mentésének átvételét, az oktatást, a folytatást a 10. lépéstől az alkalmazás leállítása után, valamint a gyakorlás átugrását. A játék helyi fájlokból indul és offline használható. Az indítóképernyő a grafika, majd a konfiguráció és a mentés betöltését mutatja, lépésenként 400 ms szünettel.
 
 Az APK a .NET Android változat. A Unity-forrás helyi Editor DLL-ekkel lefordult. Unity futáspróba, fizikai telefonos teszt és Play-kiadás még nincs. Az APK-t eltávolítás nélkül telepítsd az előző GitHub-verzióra. A későbbi Play-kiadás külön aláírása miatt eltávolítás előtt exportáld a mentést.
 
@@ -188,7 +214,7 @@ Az APK a .NET Android változat. A Unity-forrás helyi Editor DLL-ekkel lefordul
 A [MergeIT Play Alpha](https://github.com/merenyimiklos/MergeIT/actions/workflows/play-alpha.yml) munkafolyamat a main ágról indítható. Csak az Alpha tesztcsatornát kezeli. Az aláírókulcs és a jelszó a helyi gépen marad. A GitHub OIDC és a Google Workload Identity Federation rövid ideig érvényes hozzáférést biztosít a kiadási feladatnak. A szolgáltatásfiók a fejlesztői fióktól további jogosultságokat örököl, ezért a workflow módosítását kezeld kiemelt figyelemmel.
 
 1. Emeld az ApplicationVersion értékét az Android/MergeIT.csproj fájlban. A Play minden új feltöltéshez új verziókódot vár. Frissítsd az ApplicationDisplayVersion értékét és a Play/notes/whatsnew-hu-HU kiadási jegyzetet. A változtatásokat küldd a main ágra.
-2. Fordíts helyben vagy indítsd a **build** módot. A letöltött aláíratlan fájlt mentsd Builds/MergeIT-VERZIÓ-unsigned.aab néven. Használd a kijelzett verziót, például 0.10.0. A fájl sose legyen a fejlesztői kulccsal automatikusan aláírt változat.
+2. Fordíts helyben vagy indítsd a **build** módot. A letöltött aláíratlan fájlt mentsd Builds/MergeIT-VERZIÓ-unsigned.aab néven. Használd a kijelzett verziót, például 0.11.0. A fájl sose legyen a fejlesztői kulccsal automatikusan aláírt változat.
 3. Futtasd a Tools/Sign-MergeIT.cmd fájlt a már regisztrált MergeIT kulccsal. A kulcs elvesztése esetén a Play Console-ban kérj feltöltőkulcs-visszaállítást.
 4. Indítsd el a Tools/Play-Alpha.cmd fájlt, vagy húzd rá a helyileg aláírt AAB-t. A programhoz Python 3, JDK, .NET Android SDK és a repóhoz írási joggal bejelentkezett GitHub CLI szükséges. A fájl egy nem publikált GitHub Release-piszkozatba kerül. Ezt a piszkozatot hagyd nem nyilvánosan.
 5. Az **1 / check** a korábban előkészített csomagot összeveti a Play könyvtárával, a tesztcsatorna módosítása nélkül. A **2 / draft** új Play-piszkozatot hoz létre, amelyet a Console-ban kell befejezni. A **3 / completed** közvetlenül a zárt tesztre küldi az új csomagot. Ez Google-felülvizsgálatot indíthat. Ugyanazzal a kóddal ne indítsd mindkét feltöltést. Az indításkor megjelenő GitHub-hivatkozáson ellenőrizd az eredményt.

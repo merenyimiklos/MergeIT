@@ -17,7 +17,7 @@ public partial class Game {
   Calendar(now);if(!CrateReady)return false;
   undo=-1;GiveStamina(ChestEnergy);s.gold+=15*(Chest+1);
   if(Chest==2)s.gems+=2;
-  s.crateTier++;return true;
+  GrantTool();s.crateTier++;return true;
  }
  // Only schedule the next real occurrence of each selected activity.
  public IEnumerable<(long time,int kind)> Reminders(long now,int mask){
@@ -60,7 +60,7 @@ public partial class WorkshopUI {
   Goal(1,L("Összevonás","Merge","Verbinden"),S.dayMerges,game.MergeGoal);
   if(game.OrderGoal>0)Goal(2,L("Átadás","Deliver","Liefern"),S.dayCount,game.OrderGoal);
   string loot="+"+game.ChestEnergy+L(" állóképesség"," stamina"," Ausdauer")+"   +"+(15*(tier+1))+" ●"+(tier==2?"   +2 ◆":"");
-  T(loot,350,1001,22,gold);
+  T(loot+"    +1 "+ToolLabel(S.toolDrop),350,1001,19,gold);
   Button(game.CrateReady?L("Láda kinyitása","Open chest","Kiste öffnen"):L("Küldetés folyamatban","Mission in progress","Aufgabe läuft"),62,1027,576,77,game.CrateReady?mint:blue,game.CrateReady?ink:white);
  }
 }

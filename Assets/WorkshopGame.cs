@@ -20,7 +20,9 @@ namespace TechEmpire {
  public bool musicOn=true,effectsOn=true;public int musicVolume=35,effectsVolume=65;
  public int[] machineXP,quality,storedQuality;
  public int combo,blueprints;
- public int version=7,energy,gold,gems,xp,done,open,phase,language,seen;
+ public int[] tools;
+ public int freeCrafts,toolDrop,capsule,capsuleGrade;
+ public int version=8,energy,gold,gems,xp,done,open,phase,language,seen;
  public long tick;
  public int[] board,bag,stock;
  public long[] ready=new long[2];
@@ -35,12 +37,12 @@ public partial class Game {
  s=new State{board=new int[r.rows*r.columns],bag=new int[r.storage],energy=r.capacity,gold=r.coins,gems=r.gems,tick=now,stock=new[]{r.charges,r.charges},open=r.rows*r.columns-r.locked};
  int[] start={13,1,1,0,5,5,0,0,2,0,1,0,1,0,1,0,0,0,0,0,1};
  Array.Copy(start,s.board,Math.Min(start.Length,s.open));
- ExpandWorkshop();InitEvolution();PrepareRecipes();PrepareJobs();ResetFestivals();
+ ExpandWorkshop();InitEvolution();InitTools();PrepareRecipes();PrepareJobs();ResetFestivals();
  }
- public bool Valid(State a)=>a!=null&&(a.version==1||(a.version==2||(a.version==3||(a.version==4||(a.version==5||a.version==6||a.version==7)&&ValidWorkshop(a))&&ValidEvents(a.festivals))&&ValidPlots(a.plots))&&a.jobs?.Length==8&&a.jobs.All(x=>x>=0)&&a.campus>=0&&a.campus<=7&&a.streak>=0&&a.streak<=7)&&a.board?.Length==r.rows*r.columns&&a.open>=7&&a.open<=a.board.Length&&a.bag?.Length==r.storage&&a.stock?.Length==(a.version<5?2:8)&&a.ready?.Length==(a.version<5?2:8)&&a.board.All(v=>v==0||v>=13&&v<=(a.version>=5?20:14)||Catalog.Item(v))&&a.board.Count(v=>v==13)==1&&(a.version>=6||a.board.Count(v=>v==14)==1)&&a.bag.All(v=>v==0||Catalog.Item(v))&&a.language>=0&&a.language<3&&a.done>=0&&a.energy>=0&&a.reserve>=0&&a.gold>=0&&a.tick>0&&(a.version<7||ValidEvolution(a));
+ public bool Valid(State a)=>a!=null&&(a.version==1||(a.version==2||(a.version==3||(a.version==4||(a.version==5||a.version==6||a.version==7||a.version==8)&&ValidWorkshop(a))&&ValidEvents(a.festivals))&&ValidPlots(a.plots))&&a.jobs?.Length==8&&a.jobs.All(x=>x>=0)&&a.campus>=0&&a.campus<=7&&a.streak>=0&&a.streak<=7)&&a.board?.Length==r.rows*r.columns&&a.open>=7&&a.open<=a.board.Length&&a.bag?.Length==r.storage&&a.stock?.Length==(a.version<5?2:8)&&a.ready?.Length==(a.version<5?2:8)&&a.board.All(v=>v==0||v>=13&&v<=(a.version>=5?20:14)||Catalog.Item(v))&&a.board.Count(v=>v==13)==1&&(a.version>=6||a.board.Count(v=>v==14)==1)&&a.bag.All(v=>v==0||Catalog.Item(v))&&a.language>=0&&a.language<3&&a.done>=0&&a.energy>=0&&a.reserve>=0&&a.gold>=0&&a.tick>0&&(a.version<7||ValidEvolution(a))&&(a.version<8||ValidTools(a));
  static bool ValidWorkshop(State a){
   if(a.discovered?.Length!=20||a.stationLevels?.Length!=8||a.output?.Length!=8)return false;
-  return Enumerable.Range(0,8).All(g=>a.stationLevels[g]>=1&&a.stationLevels[g]<=(a.version==7?MaxStation:5)&&a.output[g]>=0&&a.output[g]<Catalog.Outputs[g].Length)
+  return Enumerable.Range(0,8).All(g=>a.stationLevels[g]>=1&&a.stationLevels[g]<=(a.version>=7?MaxStation:5)&&a.output[g]>=0&&a.output[g]<Catalog.Outputs[g].Length)
    &&a.musicVolume>=0&&a.musicVolume<=100&&a.effectsVolume>=0&&a.effectsVolume<=100;
  }
  void Discover(int v){
@@ -97,7 +99,7 @@ public partial class Saves {
  if(!File.Exists(f))continue;var state=decode(File.ReadAllText(f));
  if(game.Valid(state)){if(state.version==1){state.jobs=new int[8];state.jobs[0]=state.done%6;state.version=2;}
  if(state.version==2){state.plots=new int[8];state.version=3;}
- game.s=state;if(state.version==3){state.version=4;game.ResetFestivals();}if(state.version==4){game.ExpandWorkshop();state.version=5;}if(state.version<7)game.InitEvolution();game.SyncWorkshop();return true;}
+ game.s=state;if(state.version==3){state.version=4;game.ResetFestivals();}if(state.version==4){game.ExpandWorkshop();state.version=5;}if(state.version<7)game.InitEvolution();if(state.version<8)game.InitTools();game.SyncWorkshop();return true;}
  }catch(Exception){}
  return false;
  }

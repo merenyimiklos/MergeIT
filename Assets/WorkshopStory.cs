@@ -38,7 +38,8 @@ public partial class WorkshopUI {
  if(page==5&&b>=1027&&b<=1105&&a>=62&&a<=638){
   int tier=game.Chest;
   string loot="+"+game.ChestEnergy+" ⚡    +"+15*(tier+1)+" ●"+(tier==2?"    +2 ◆":"");
-  if(game.ClaimCrate(Now)){Done();Celebrate(L("Napi műhelyláda","Daily chest","Tageskiste"),loot,tier==0?0xffb378:tier==1?0xc0e6ff:gold,15);}
+  int award=S.toolDrop;
+  if(game.ClaimCrate(Now)){Done();Celebrate(L("Napi műhelyláda","Daily chest","Tageskiste"),loot,tier==0?0xffb378:tier==1?0xc0e6ff:gold,15,ToolLabel(award));}
   return;
  }
  if(page==9){HubTap(a,b);return;}

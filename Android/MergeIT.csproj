@@ -4,8 +4,8 @@
 <OutputType>Exe</OutputType>
 <ApplicationTitle>MergeIT</ApplicationTitle>
 <ApplicationId>hu.mergeit.techempire</ApplicationId>
-<ApplicationVersion>12</ApplicationVersion>
-<ApplicationDisplayVersion>0.10.0</ApplicationDisplayVersion>
+<ApplicationVersion>13</ApplicationVersion>
+<ApplicationDisplayVersion>0.11.0</ApplicationDisplayVersion>
 <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
 <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
 <AndroidPackageFormats Condition="'$(Configuration)'=='Debug'">apk</AndroidPackageFormats>
@@ -15,6 +15,9 @@
 <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
 <AndroidUseAssemblyStore>true</AndroidUseAssemblyStore>
 <PublishTrimmed>false</PublishTrimmed>
+<!-- Use runtime JNI registration in release bundles too. With generated marshal
+     methods the 0.9.2 Play splits failed before MainActivity.n_onCreate. -->
+<AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
 </PropertyGroup>
 <ItemGroup>
 <PackageReference Include="Xamarin.Google.Android.Play.App.Update" Version="2.1.0.21" />

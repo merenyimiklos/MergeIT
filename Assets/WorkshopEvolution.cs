@@ -65,7 +65,7 @@ public partial class Game {
    case 5:GiveStamina(2);break;
    case 10:GiveStamina(10);break;
    case 15:s.board[from]=s.board[to];break;
-   case 20:s.gold+=40;GiveStamina(5);s.gems++;break;
+   case 20:GrantTool();s.gold+=40;GiveStamina(5);s.gems++;break;
    case 0:
     if(s.stationLevels.All(l=>l==MaxStation))s.gems+=5;
     else s.blueprints++;

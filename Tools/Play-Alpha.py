@@ -1,5 +1,6 @@
 """Stage a locally signed MergeIT AAB privately and start the Alpha workflow."""
 import hashlib
+from check_startup import check_startup
 import json
 import os
 from pathlib import Path
@@ -37,6 +38,7 @@ def main():
     run(jdk / "jarsigner.exe", "-verify", file)
     if EXPECTED not in run(jdk / "keytool.exe", "-printcert", "-jarfile", file):
         raise SystemExit("Wrong upload certificate.")
+    check_startup(file)
     digest = hashlib.sha256(file.read_bytes()).hexdigest()
     tag = "play-alpha-" + code
     print(f"MergeIT / Alpha / {code} / {file}\nSHA-256 {digest}")

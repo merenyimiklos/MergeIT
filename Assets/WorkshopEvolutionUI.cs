@@ -92,7 +92,8 @@ public partial class WorkshopUI {
  void AfterMerge(int slot){
   int n=S.combo==0?30:S.combo;
   if(!Guiding&&(n==20||n==30)){
-   Celebrate(n==20?L("Kombóláda","Combo chest","Kombokiste"):ComboName()+" ×30",PrizeAt(n),gold,68);return;
+   string bonus=n==20?ToolLabel((S.toolDrop+Game.ToolCount-1)%Game.ToolCount):null;
+   Celebrate(n==20?L("Kombóláda","Combo chest","Kombokiste"):ComboName()+" ×30",PrizeAt(n),gold,68,bonus);return;
   }
   string reward=n==3||n==5||n==10||n==15?"   "+PrizeAt(n):" / 30";
   Burst(slot,ComboName()+" ×"+n+reward,S.quality[slot]>0?gradeColors[S.quality[slot]]:mint);
